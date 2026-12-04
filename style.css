@@ -2995,20 +2995,24 @@ img {
 
     /* BANNER PRINCIPAL */
 
-    .banner {
-        min-height: 540px;
-        padding: 65px 0;
+    
+/* BANNER PRINCIPAL - VERSÃO MOBILE */
 
-        background-image:
-            linear-gradient(
-                90deg,
-                rgba(25, 18, 18, 0.85),
-                rgba(25, 18, 18, 0.40)
-            ),
-            url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85");
+.banner {
+    min-height: 540px;
+    padding: 65px 0;
 
-        background-position: 65% center;
-    }
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(25, 18, 18, 0.85),
+            rgba(25, 18, 18, 0.40)
+        ),
+        url("./imagens/banners/banner-principal.png");
+
+    background-position: 65% center;
+}
+
 
     .banner-etiqueta {
         padding: 8px 15px;
