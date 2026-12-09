@@ -1156,7 +1156,7 @@ img {
 /* 89 - ICONE WHATSAPP DOS CARDS */
 
 .botao-comprar::before {
-    content: '';
+    content: none;
     display: inline-block;
     width: 19px;
     height: 19px;
