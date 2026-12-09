@@ -2,698 +2,48 @@
 "use strict";
 
 /* ==================================================
-   ELEGANZA - MODA FEMININA
-   SCRIPT.JS - VERSAO COMPLETA E CONSOLIDADA
-
-   01 - Configuracoes da loja
-   02 - Banco de dados dos produtos
-   03 - Elementos do HTML
-   04 - Funcoes auxiliares
-   05 - Integracao com WhatsApp
-   06 - Criacao dos cards
-   07 - Pesquisa de produtos
-   08 - Filtros por categoria
-   09 - Ordenacao dos produtos
-   10 - Renderizacao do catalogo
-   11 - Navegacao e atendimento
-   12 - Menu hamburguer
-   13 - Botao voltar ao topo
-   14 - Ano automatico
-   15 - Inicializacao do sistema
+   ELEGANZA - FASHION STORE
+   SCRIPT.JS - CATÁLOGO DINÂMICO COM SUPABASE
 ================================================== */
 
 
 /* ==================================================
-   ETAPA 01 - CONFIGURACOES DA LOJA
+   01 - CONFIGURAÇÕES DA LOJA
 ================================================== */
-
-
-/* 01 - NOME DA LOJA */
 
 const NOME_LOJA = "Eleganza";
 
-
-/* 02 - NUMERO DO WHATSAPP */
-
-/*
-    Informe o numero com:
-
-    Codigo do pais + DDD + numero.
-
-    Utilize somente numeros.
-
-    Exemplo de formato:
-    55 + DDD + numero do telefone.
-
-    Nao utilize espacos, parenteses ou hifens.
-*/
-
 const WHATSAPP = "5519996625079";
 
-
-/* 03 - ENDERECO DAS IMAGENS EXTERNAS */
-
-const URL_IMAGENS = "https://images.unsplash.com/";
-
-
-/* 04 - CONFIGURACOES DO PROJETO */
-
 const CONFIGURACOES = Object.freeze({
-
     idioma: "pt-BR",
-
     moeda: "BRL",
-
     larguraMenuMobile: 950,
-
     distanciaVoltarTopo: 400,
-
     categoriaInicial: "Todos"
-
 });
 
 
-/* 05 - GERADOR DE URL DAS IMAGENS */
-
-function criarUrlImagem(codigo) {
-
-    return (
-        URL_IMAGENS +
-        codigo +
-        "?auto=format&fit=crop&w=900&q=80"
-    );
-
-}
-
-
-/* FIM DA ETAPA 01 */
-
-
 /* ==================================================
-   ETAPA 02 - BANCO DE DADOS DOS 20 PRODUTOS
+   02 - ESTADO DO CATÁLOGO
 ================================================== */
 
-
-/*
-    Cada produto possui:
-
-    id          = Codigo exclusivo
-    nome        = Nome do produto
-    categoria   = Categoria do produto
-    descricao   = Descricao comercial
-    preco       = Preco atual
-    precoAntigo = Preco anterior
-    etiqueta    = Novidade, Destaque ou Promocao
-    foto        = Endereco da imagem
-
-    Os produtos e precos sao demonstrativos.
-*/
-
-
-const produtos = [
-
-
-    /* ==============================================
-       PRODUTO 01 - VESTIDO FLORAL ELEGANCE
-    ============================================== */
-
-   {
-    id: 1,
-
-    nome: "Vestido Tricô Eleganza",
-
-    categoria: "Vestidos",
-
-    descricao:
-        "Vestido feminino com estampa floral, " +
-        "tecido leve e caimento delicado. " +
-        "Ideal para momentos especiais.",
-
-    preco: 159.90,
-
-    precoAntigo: 199.90,
-
-    etiqueta: "Novidade",
-
-    foto: "./imagens/produtos/produto-01.jpg"
-},
-
-    /* ==============================================
-       PRODUTO 02 - VESTIDO MIDI CLASSIC
-    ============================================== */
-
-    {
-        id: 2,
-
-        nome: "Vestido Modal, veste até o 42",
-
-        categoria: "Vestidos",
-
-        descricao:
-            "Modelo modal sofisticado, versatil " +
-            "e elegante para diferentes ocasioes.",
-
-        preco: 159.90,
-
-        precoAntigo: 189.90,
-
-        etiqueta: "Destaque",
-
-        foto: "./imagens/produtos/produto-02.jpg"
-    },
-
-
-    /* ==============================================
-       PRODUTO 03 - BLUSA CASUAL CHIC
-    ============================================== */
-
-    {
-        id: 3,
-
-        nome: "Blusa Casual disponivel",
-
-        categoria: "Blusas",
-
-        descricao:
-            "Blusa feminina moderna e confortavel, " +
-            "perfeita para compor looks casuais.",
-
-        preco: 85.00,
-
-        precoAntigo: 109.90,
-
-        etiqueta: "Promoção",
-
-        foto: "./imagens/produtos/produto-03.jpg"
-    },
-
-
-    /* ==============================================
-       PRODUTO 04 - CALCA JEANS PREMIUM
-    ============================================== */
-
-    {
-        id: 4,
-
-        nome: "Calça Jeans Premium",
-
-        categoria: "Calças",
-
-        descricao:
-            "Calça jeans feminina com modelagem " +
-            "moderna e acabamento sofisticado.",
-
-        preco: 139.90,
-
-        precoAntigo: 179.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1541099649105-f69ad21f3246"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 05 - CONJUNTO ROSE FASHION
-    ============================================== */
-
-    {
-        id: 5,
-
-        nome: "Conjunto Rosé Fashion",
-
-        categoria: "Conjuntos",
-
-        descricao:
-            "Conjunto feminino elegante com " +
-            "visual delicado, moderno e harmonioso.",
-
-        preco: 219.90,
-
-        precoAntigo: 279.90,
-
-        etiqueta: "Novidade",
-
-        foto: criarUrlImagem(
-            "photo-1483985988355-763728e1935b"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 06 - SAIA MIDI ROMANCE
-    ============================================== */
-
-    {
-        id: 6,
-
-        nome: "Saia Midi Romance",
-
-        categoria: "Saias",
-
-        descricao:
-            "Saia midi feminina com movimento " +
-            "e acabamento delicado para looks elegantes.",
-
-        preco: 109.90,
-
-        precoAntigo: 139.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1583496661160-fb5886a13d77"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 07 - VESTIDO LONGO GLAMOUR
-    ============================================== */
-
-    {
-        id: 7,
-
-        nome: "Vestido Longo Glamour",
-
-        categoria: "Vestidos",
-
-        descricao:
-            "Vestido longo sofisticado, ideal " +
-            "para festas, eventos e momentos especiais.",
-
-        preco: 249.90,
-
-        precoAntigo: 319.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1566174053879-31528523f8ae"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 08 - BLUSA MINIMALISTA
-    ============================================== */
-
-    {
-        id: 8,
-
-        nome: "Blusa Minimalista",
-
-        categoria: "Blusas",
-
-        descricao:
-            "Uma peça versátil com design minimalista " +
-            "para combinações modernas e sofisticadas.",
-
-        preco: 89.90,
-
-        precoAntigo: null,
-
-        etiqueta: "Novidade",
-
-        foto: criarUrlImagem(
-            "photo-1434389677669-e08b4cac3105"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 09 - CALCA PANTALONA
-    ============================================== */
-
-    {
-        id: 9,
-
-        nome: "Calça Pantalona",
-
-        categoria: "Calças",
-
-        descricao:
-            "Calça feminina com modelagem ampla, " +
-            "conforto e caimento elegante.",
-
-        preco: 159.90,
-
-        precoAntigo: 199.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1552902865-b72c031ac5ea"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 10 - CONJUNTO URBAN STYLE
-    ============================================== */
-
-    {
-        id: 10,
-
-        nome: "Conjunto Urban Style",
-
-        categoria: "Conjuntos",
-
-        descricao:
-            "Conjunto feminino contemporâneo " +
-            "para mulheres que valorizam estilo e conforto.",
-
-        preco: 199.90,
-
-        precoAntigo: 249.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1483985988355-763728e1935b"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 11 - BLAZER FEMININO LUXO
-    ============================================== */
-
-    {
-        id: 11,
-
-        nome: "Blazer Feminino Luxo",
-
-        categoria: "Casacos",
-
-        descricao:
-            "Blazer feminino com visual sofisticado " +
-            "para produções casuais e profissionais.",
-
-        preco: 229.90,
-
-        precoAntigo: 299.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1591047139829-d91aecb6caea"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 12 - VESTIDO CURTO SUMMER
-    ============================================== */
-
-    {
-        id: 12,
-
-        nome: "Vestido Curto Summer",
-
-        categoria: "Vestidos",
-
-        descricao:
-            "Vestido curto com visual leve e moderno, " +
-            "ideal para os dias mais quentes.",
-
-        preco: 129.90,
-
-        precoAntigo: 169.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1572804013309-59a88b7e92f1"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 13 - BLUSA ELEGANCE WHITE
-    ============================================== */
-
-    {
-        id: 13,
-
-        nome: "Blusa Elegance White",
-
-        categoria: "Blusas",
-
-        descricao:
-            "Blusa feminina de visual clássico, " +
-            "delicado e fácil de combinar.",
-
-        preco: 99.90,
-
-        precoAntigo: null,
-
-        etiqueta: "Novidade",
-
-        foto: criarUrlImagem(
-            "photo-1598554747436-c9293d6a588f"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 14 - SAIA PLISSADA FASHION
-    ============================================== */
-
-    {
-        id: 14,
-
-        nome: "Saia Plissada Fashion",
-
-        categoria: "Saias",
-
-        descricao:
-            "Saia feminina com acabamento plissado " +
-            "e visual romântico e sofisticado.",
-
-        preco: 119.90,
-
-        precoAntigo: 159.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1583496661160-fb5886a13d77"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 15 - CALCA SKINNY COMFORT
-    ============================================== */
-
-    {
-        id: 15,
-
-        nome: "Calça Skinny Comfort",
-
-        categoria: "Calças",
-
-        descricao:
-            "Calça feminina com modelagem ajustada " +
-            "e proposta confortável para o dia a dia.",
-
-        preco: 129.90,
-
-        precoAntigo: 169.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1541099649105-f69ad21f3246"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 16 - CONJUNTO LINHO CHIC
-    ============================================== */
-
-    {
-        id: 16,
-
-        nome: "Conjunto Linho Chic",
-
-        categoria: "Conjuntos",
-
-        descricao:
-            "Conjunto feminino de estilo elegante " +
-            "com visual natural e contemporâneo.",
-
-        preco: 259.90,
-
-        precoAntigo: 329.90,
-
-        etiqueta: "Novidade",
-
-        foto: criarUrlImagem(
-            "photo-1483985988355-763728e1935b"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 17 - CASACO WINTER STYLE
-    ============================================== */
-
-    {
-        id: 17,
-
-        nome: "Casaco Winter Style",
-
-        categoria: "Casacos",
-
-        descricao:
-            "Casaco feminino sofisticado para " +
-            "compor looks elegantes nos dias frios.",
-
-        preco: 289.90,
-
-        precoAntigo: 359.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1539533018447-63fcce2678e3"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 18 - VESTIDO FESTA PREMIUM
-    ============================================== */
-
-    {
-        id: 18,
-
-        nome: "Vestido Festa Premium",
-
-        categoria: "Vestidos",
-
-        descricao:
-            "Vestido feminino com proposta sofisticada " +
-            "para celebrações e ocasiões especiais.",
-
-        preco: 299.90,
-
-        precoAntigo: 399.90,
-
-        etiqueta: "Destaque",
-
-        foto: criarUrlImagem(
-            "photo-1566174053879-31528523f8ae"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 19 - BLUSA CROPPED FASHION
-    ============================================== */
-
-    {
-        id: 19,
-
-        nome: "Blusa Cropped Fashion",
-
-        categoria: "Blusas",
-
-        descricao:
-            "Blusa cropped feminina com estilo moderno " +
-            "para produções jovens e descontraídas.",
-
-        preco: 69.90,
-
-        precoAntigo: 89.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1564257577-2d5d6e2b0b36"
-        )
-    },
-
-
-    /* ==============================================
-       PRODUTO 20 - SAIA CASUAL ELEGANZA
-    ============================================== */
-
-    {
-        id: 20,
-
-        nome: "Saia Casual Eleganza",
-
-        categoria: "Saias",
-
-        descricao:
-            "Saia feminina versátil, delicada " +
-            "e ideal para diferentes combinações.",
-
-        preco: 89.90,
-
-        precoAntigo: 119.90,
-
-        etiqueta: "Promoção",
-
-        foto: criarUrlImagem(
-            "photo-1583496661160-fb5886a13d77"
-        )
-    }
-
-];
-
-
-/* FIM DA ETAPA 02 */
-
-
-/* ==================================================
-   ETAPA 03 - ELEMENTOS DO HTML
-================================================== */
-
-
-/* 06 - REFERENCIAS DOS ELEMENTOS */
-
-const elementos = {
-
-    gradeProdutos: null,
-
-    pesquisaProduto: null,
-
-    ordenacao: null,
-
-    totalProdutos: null,
-
-    semResultados: null,
-
-    anoAtual: null,
-
-    cabecalho: null,
-
-    menuHamburguer: null,
-
-    menuPrincipal: null,
-
-    voltarTopo: null,
-
-    filtros: []
-
-};
-
-
-/* 07 - ESTADO ATUAL DO CATALOGO */
+let produtos = [];
 
 let categoriaAtual = CONFIGURACOES.categoriaInicial;
+
+let carregando = true;
+
+let erroCatalogo = false;
 
 let lojaInicializada = false;
 
 
-/* 08 - CAPTURA DOS ELEMENTOS */
+/* ==================================================
+   03 - ELEMENTOS DO HTML
+================================================== */
+
+const elementos = {};
 
 function capturarElementos() {
 
@@ -734,105 +84,33 @@ function capturarElementos() {
 }
 
 
-/* 09 - VALIDACAO DOS ELEMENTOS DO CATALOGO */
-
-function validarElementosCatalogo() {
-
-    const elementosObrigatorios = [
-
-        "gradeProdutos",
-
-        "pesquisaProduto",
-
-        "ordenacao",
-
-        "totalProdutos",
-
-        "semResultados"
-
-    ];
-
-    const elementosAusentes =
-        elementosObrigatorios.filter(
-            nome => !elementos[nome]
-        );
-
-    if (elementosAusentes.length > 0) {
-
-        console.error(
-            "[Eleganza] Elementos HTML não encontrados:",
-            elementosAusentes
-        );
-
-        return false;
-
-    }
-
-    return true;
-
-}
-
-
-/* FIM DA ETAPA 03 */
-
-
 /* ==================================================
-   ETAPA 04 - FUNCOES AUXILIARES
+   04 - FUNÇÕES AUXILIARES
 ================================================== */
 
-
-/* 10 - FORMATADOR MONETARIO */
-
 const formatadorMoeda = new Intl.NumberFormat(
-
     CONFIGURACOES.idioma,
-
     {
         style: "currency",
-
         currency: CONFIGURACOES.moeda
     }
-
 );
-
-
-/* 11 - FORMATAR PRECO */
 
 function formatarPreco(valor) {
 
-    return formatadorMoeda.format(valor);
+    return formatadorMoeda.format(Number(valor));
 
 }
-
-
-/* 12 - NORMALIZAR TEXTO */
-
-/*
-    Exemplo:
-
-    Calça = calca
-    Promoção = promocao
-    Rosé = rose
-
-    Permite pesquisas com ou sem acentos.
-*/
 
 function normalizarTexto(texto) {
 
     return String(texto ?? "")
-
         .normalize("NFD")
-
         .replace(/[\u0300-\u036f]/g, "")
-
         .toLowerCase()
-
         .trim();
 
 }
-
-
-/* 13 - FORMATAR CODIGO DO PRODUTO */
 
 function formatarCodigo(id) {
 
@@ -840,200 +118,274 @@ function formatarCodigo(id) {
 
 }
 
-
-/* 14 - CALCULAR DESCONTO */
-
 function calcularDesconto(preco, precoAntigo) {
 
     if (
-
         !Number.isFinite(preco) ||
-
         !Number.isFinite(precoAntigo) ||
-
         preco < 0 ||
-
-        precoAntigo <= 0 ||
-
         precoAntigo <= preco
-
     ) {
-
         return 0;
-
     }
 
-    const desconto = (
-
-        (precoAntigo - preco) /
-
-        precoAntigo
-
-    ) * 100;
-
-    return Math.floor(desconto);
+    return Math.floor(
+        ((precoAntigo - preco) / precoAntigo) * 100
+    );
 
 }
-
-
-/* 15 - CRIAR ELEMENTO HTML */
 
 function criarElemento(tag, classe = "", texto = "") {
 
     const elemento = document.createElement(tag);
 
     if (classe) {
-
         elemento.className = classe;
-
     }
 
-    if (texto !== "") {
-
-        elemento.textContent = texto;
-
-    }
+    elemento.textContent = texto;
 
     return elemento;
 
 }
 
-
-/* 16 - VERIFICAR PREFERENCIA DE MOVIMENTO */
-
-function prefereMovimentoReduzido() {
-
-    return window.matchMedia(
-
-        "(prefers-reduced-motion: reduce)"
-
-    ).matches;
-
-}
-
-
-/* 17 - DEFINIR COMPORTAMENTO DA ROLAGEM */
-
 function comportamentoRolagem() {
 
-    return prefereMovimentoReduzido()
-
-        ? "instant"
-
-        : "smooth";
+    return window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches ? "auto" : "smooth";
 
 }
-
-
-/* FIM DA ETAPA 04 */
 
 
 /* ==================================================
-   ETAPA 05 - INTEGRACAO COM WHATSAPP
+   05 - CARREGAMENTO DOS PRODUTOS DO SUPABASE
 ================================================== */
 
+async function carregarProdutosSupabase() {
 
-/* 18 - VALIDAR NUMERO CONFIGURADO */
+    carregando = true;
+    erroCatalogo = false;
 
-function obterNumeroWhatsApp() {
+    renderizarCatalogo();
 
-    const numero = String(WHATSAPP)
+    try {
 
-        .replace(/\D/g, "");
+        const { supabase } = await import(
+            "./config/supabase.js"
+        );
 
-    const numeroValido =
+        const registros = [];
+        const tamanhoPagina = 500;
 
-        /^[1-9]\d{9,14}$/.test(numero);
+        for (let inicio = 0; ; inicio += tamanhoPagina) {
 
-    if (!numeroValido) {
+            const { data, error } = await supabase
 
-        return null;
+                .from("produtos")
+
+                .select(`
+                    id,
+                    nome,
+                    descricao,
+                    preco,
+                    preco_antigo,
+                    etiqueta,
+                    ativo,
+                    categorias!inner (
+                        id,
+                        nome,
+                        ativo
+                    ),
+                    produto_imagens (
+                        id,
+                        url,
+                        texto_alternativo,
+                        principal,
+                        ordem
+                    )
+                `)
+
+                .eq("ativo", true)
+
+                .eq("categorias.ativo", true)
+
+                .order("id", {
+                    ascending: false
+                })
+
+                .range(
+                    inicio,
+                    inicio + tamanhoPagina - 1
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            registros.push(...(data || []));
+
+            if (!data || data.length < tamanhoPagina) {
+                break;
+            }
+
+        }
+
+        produtos = registros.map(
+            adaptarProdutoSupabase
+        );
+
+        console.info(
+            "[Eleganza] Produtos carregados:",
+            produtos.length
+        );
+
+        console.log(
+            "[Eleganza] Catálogo:",
+            produtos
+        );
+
+    } catch (erro) {
+
+        produtos = [];
+
+        erroCatalogo = true;
+
+        console.error(
+            "[Eleganza] Erro ao carregar produtos:",
+            erro
+        );
+
+    } finally {
+
+        carregando = false;
+
+        renderizarCatalogo();
 
     }
-
-    return numero;
 
 }
 
 
-/* 19 - ABRIR WHATSAPP */
+/* ==================================================
+   06 - ADAPTAÇÃO DOS DADOS DO BANCO
+================================================== */
+
+function adaptarProdutoSupabase(produto) {
+
+    const fotografias = [
+        ...(produto.produto_imagens || [])
+    ];
+
+    fotografias.sort((a, b) => {
+
+        const prioridade =
+            Number(b.principal) - Number(a.principal);
+
+        if (prioridade !== 0) {
+            return prioridade;
+        }
+
+        return (
+            Number(a.ordem || 0) -
+            Number(b.ordem || 0)
+        );
+
+    });
+
+    const fotoPrincipal = fotografias[0];
+
+    return {
+
+        id: produto.id,
+
+        nome: produto.nome,
+
+        categoria:
+            produto.categorias?.nome || "",
+
+        descricao:
+            produto.descricao || "",
+
+        preco:
+            Number(produto.preco),
+
+        precoAntigo:
+            produto.preco_antigo == null
+                ? null
+                : Number(produto.preco_antigo),
+
+        etiqueta:
+            produto.etiqueta || "",
+
+        foto:
+            fotoPrincipal?.url || "",
+
+        textoAlternativo:
+            fotoPrincipal?.texto_alternativo ||
+            produto.nome,
+
+        fotografias,
+
+        ativo: produto.ativo
+
+    };
+
+}
+
+
+/* ==================================================
+   07 - INTEGRAÇÃO COM WHATSAPP
+================================================== */
 
 function abrirWhatsApp(mensagem) {
 
-    const numero = obterNumeroWhatsApp();
+    const numero = String(WHATSAPP)
+        .replace(/\D/g, "");
 
-    if (!numero) {
+    if (!/^[1-9]\d{9,14}$/.test(numero)) {
 
-        window.alert(
-
-            "O número de atendimento da Eleganza " +
-
-            "ainda não foi configurado."
-
-        );
-
-        console.warn(
-
-            "[Eleganza] Configure a constante " +
-
-            "WHATSAPP no início do script.js."
-
+        alert(
+            "O número de atendimento não está configurado."
         );
 
         return;
 
     }
 
-    const mensagemCodificada =
-
-        encodeURIComponent(mensagem);
-
     const url =
-
         `https://wa.me/${numero}` +
-
-        `?text=${mensagemCodificada}`;
+        `?text=${encodeURIComponent(mensagem)}`;
 
     window.open(
-
         url,
-
         "_blank",
-
         "noopener,noreferrer"
-
     );
 
 }
 
+function abrirAtendimento() {
 
-/* 20 - COMPRAR PRODUTO */
+    abrirWhatsApp(
+        `Olá, ${NOME_LOJA}! Gostaria de mais informações sobre a coleção.`
+    );
+
+}
 
 function comprarProduto(id) {
 
     const produto = produtos.find(
-
-        item => item.id === Number(id)
-
+        item => String(item.id) === String(id)
     );
 
     if (!produto) {
-
-        console.error(
-
-            "[Eleganza] Produto não encontrado:",
-
-            id
-
-        );
-
         return;
-
     }
 
     const mensagem = [
 
-        `Olá, ${NOME_LOJA}! 🌷`,
+        `Olá, ${NOME_LOJA}!`,
 
         "",
 
@@ -1051,231 +403,68 @@ function comprarProduto(id) {
 
         "",
 
-        "Gostaria de saber os tamanhos, " +
-
-        "cores e disponibilidade.",
-
-        "",
-
-        "Obrigada!"
+        "Gostaria de saber mais informações sobre disponibilidade."
 
     ].join("\n");
 
     abrirWhatsApp(mensagem);
 
 }
-
-
-/* 21 - ATENDIMENTO GERAL */
-
-function abrirAtendimento() {
-
-    const mensagem = [
-
-        `Olá, ${NOME_LOJA}! 🌷`,
-
-        "",
-
-        "Gostaria de receber informações " +
-
-        "sobre a coleção e os produtos da loja.",
-
-        "",
-
-        "Obrigada!"
-
-    ].join("\n");
-
-    abrirWhatsApp(mensagem);
-
-}
-
-
-/* FIM DA ETAPA 05 */
 
 
 /* ==================================================
-   ETAPA 06 - CRIACAO DOS CARDS DE PRODUTOS
+   08 - CRIAÇÃO DAS FOTOGRAFIAS
 ================================================== */
-
-
-/* 22 - CLASSES DAS ETIQUETAS */
-
-const classesEtiquetas = Object.freeze({
-
-    novidade: "novidade",
-
-    promocao: "promocao",
-
-    destaque: "destaque"
-
-});
-
-
-/* 23 - CRIAR IMAGEM DO PRODUTO */
 
 function criarImagemProduto(produto) {
 
-    const imagem = criarElemento("img");
-
-    imagem.alt =
-
-        `Imagem ilustrativa de ${produto.nome}`;
-
-    imagem.loading = "lazy";
-
-    imagem.decoding = "async";
-
-    imagem.addEventListener(
-
-        "error",
-
-        function () {
-
-            const imagemAlternativa = criarElemento(
-
-                "div",
-
-                "imagem-indisponivel",
-
-                "Imagem indisponível"
-
-            );
-
-            imagemAlternativa.setAttribute(
-
-                "role",
-
-                "img"
-
-            );
-
-            imagemAlternativa.setAttribute(
-
-                "aria-label",
-
-                `Imagem indisponível: ${produto.nome}`
-
-            );
-
-            imagem.replaceWith(imagemAlternativa);
-
-        },
-
-        { once: true }
-
-    );
-
-    imagem.src = produto.foto;
-
-    return imagem;
-
-}
-
-
-/* 24 - CRIAR ETIQUETA DO PRODUTO */
-
-function criarEtiquetaProduto(produto) {
-
-    if (!produto.etiqueta) {
-
-        return null;
-
-    }
-
-    const etiquetaNormalizada =
-
-        normalizarTexto(produto.etiqueta);
-
-    const classe =
-
-        classesEtiquetas[etiquetaNormalizada] || "";
-
-    const etiqueta = criarElemento(
-
-        "span",
-
-        `etiqueta-produto ${classe}`.trim(),
-
-        produto.etiqueta
-
-    );
-
-    return etiqueta;
-
-}
-
-
-/* 25 - CRIAR ETIQUETA DE DESCONTO */
-
-function criarEtiquetaDesconto(produto) {
-
-    const desconto = calcularDesconto(
-
-        produto.preco,
-
-        produto.precoAntigo
-
-    );
-
-    if (desconto <= 0) {
-
-        return null;
-
-    }
-
-    const etiqueta = criarElemento(
-
-        "span",
-
-        "desconto-produto",
-
-        `-${desconto}%`
-
-    );
-
-    etiqueta.setAttribute(
-
-        "aria-label",
-
-        `${desconto}% de desconto`
-
-    );
-
-    return etiqueta;
-
-}
-
-
-/* 26 - CRIAR CONTAINER DA IMAGEM */
-
-function criarContainerImagem(produto) {
-
     const container = criarElemento(
-
         "div",
-
         "imagem-produto"
-
     );
 
-    const imagem = criarImagemProduto(produto);
+    function mostrarImagemIndisponivel() {
 
-    container.appendChild(imagem);
+        const aviso = criarElemento(
+            "div",
+            "imagem-indisponivel",
+            "Imagem indisponível"
+        );
 
-    const etiqueta = criarEtiquetaProduto(produto);
+        const imagem = container.querySelector("img");
 
-    if (etiqueta) {
+        if (imagem) {
+            imagem.remove();
+        }
 
-        container.appendChild(etiqueta);
+        container.prepend(aviso);
 
     }
 
-    const desconto = criarEtiquetaDesconto(produto);
+    if (produto.foto) {
 
-    if (desconto) {
+        const imagem = document.createElement("img");
 
-        container.appendChild(desconto);
+        imagem.src = produto.foto;
+
+        imagem.alt =
+            produto.textoAlternativo || produto.nome;
+
+        imagem.loading = "lazy";
+
+        imagem.decoding = "async";
+
+        imagem.addEventListener(
+            "error",
+            mostrarImagemIndisponivel,
+            { once: true }
+        );
+
+        container.appendChild(imagem);
+
+    } else {
+
+        mostrarImagemIndisponivel();
 
     }
 
@@ -1284,788 +473,531 @@ function criarContainerImagem(produto) {
 }
 
 
-/* 27 - CRIAR AREA DE PRECOS */
+/* ==================================================
+   09 - CRIAÇÃO DAS ETIQUETAS
+================================================== */
 
-function criarAreaPrecos(produto) {
+function criarEtiqueta(produto) {
 
-    const areaPrecos = criarElemento(
-
-        "div",
-
-        "precos-produto"
-
-    );
-
-    const possuiPrecoAntigo =
-
-        Number.isFinite(produto.precoAntigo) &&
-
-        produto.precoAntigo > produto.preco;
-
-    if (possuiPrecoAntigo) {
-
-        const precoAntigo = criarElemento(
-
-            "span",
-
-            "preco-antigo",
-
-            formatarPreco(produto.precoAntigo)
-
-        );
-
-        precoAntigo.setAttribute(
-
-            "aria-label",
-
-            `Preço anterior: ${
-
-                formatarPreco(produto.precoAntigo)
-
-            }`
-
-        );
-
-        areaPrecos.appendChild(precoAntigo);
-
+    if (!produto.etiqueta) {
+        return null;
     }
 
-    const precoAtual = criarElemento(
+    const classesPermitidas = [
+        "novidade",
+        "destaque",
+        "promocao"
+    ];
 
+    const classe = normalizarTexto(
+        produto.etiqueta
+    );
+
+    if (!classesPermitidas.includes(classe)) {
+        return null;
+    }
+
+    return criarElemento(
         "span",
-
-        "preco-atual",
-
-        formatarPreco(produto.preco)
-
+        `etiqueta-produto ${classe}`,
+        produto.etiqueta
     );
-
-    precoAtual.setAttribute(
-
-        "aria-label",
-
-        `Preço atual: ${formatarPreco(produto.preco)}`
-
-    );
-
-    areaPrecos.appendChild(precoAtual);
-
-    return areaPrecos;
 
 }
 
 
-/* 28 - CRIAR BOTAO DE COMPRA */
+/* ==================================================
+   10 - CRIAÇÃO DOS PREÇOS
+================================================== */
+
+function criarPrecos(produto) {
+
+    const container = criarElemento(
+        "div",
+        "precos-produto"
+    );
+
+    if (
+        produto.precoAntigo !== null &&
+        produto.precoAntigo > produto.preco
+    ) {
+
+        container.appendChild(
+
+            criarElemento(
+                "span",
+                "preco-antigo",
+                formatarPreco(produto.precoAntigo)
+            )
+
+        );
+
+    }
+
+    container.appendChild(
+
+        criarElemento(
+            "strong",
+            "preco-atual",
+            formatarPreco(produto.preco)
+        )
+
+    );
+
+    return container;
+
+}
+
+
+/* ==================================================
+   11 - BOTÃO DE COMPRA
+================================================== */
 
 function criarBotaoComprar(produto) {
 
     const botao = criarElemento(
-
         "button",
-
-        "botao-comprar",
-
-        "Comprar pelo WhatsApp"
-
+        "botao-comprar"
     );
 
     botao.type = "button";
 
     botao.setAttribute(
-
         "aria-label",
-
         `Comprar ${produto.nome} pelo WhatsApp`
-
     );
 
-    botao.addEventListener(
+    botao.innerHTML = `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
 
-        "click",
+            <path d="M21 11.5a9 9 0 0 1-13.3 7.9L3 21l1.6-4.7A9 9 0 1 1 21 11.5Z"/>
 
-        function () {
+            <path d="M8 8c0 4 4 8 8 8l1-2-3-2-1 1c-2-1-3-2-3-3l1-1-2-3Z"/>
 
-            comprarProduto(produto.id);
+        </svg>
 
-        }
+        <span>Comprar pelo WhatsApp</span>
+    `;
 
-    );
+    botao.addEventListener("click", () => {
+
+        comprarProduto(produto.id);
+
+    });
 
     return botao;
 
 }
 
 
-/* 29 - CRIAR INFORMACOES DO PRODUTO */
+/* ==================================================
+   12 - CRIAÇÃO DOS CARDS
+================================================== */
 
-function criarInformacoesProduto(produto) {
-
-    const informacoes = criarElemento(
-
-        "div",
-
-        "info-produto"
-
-    );
-
-    const categoria = criarElemento(
-
-        "span",
-
-        "categoria-produto",
-
-        produto.categoria
-
-    );
-
-    const nome = criarElemento(
-
-        "h3",
-
-        "nome-produto",
-
-        produto.nome
-
-    );
-
-    const descricao = criarElemento(
-
-        "p",
-
-        "descricao-produto",
-
-        produto.descricao
-
-    );
-
-    const precos = criarAreaPrecos(produto);
-
-    const botaoComprar = criarBotaoComprar(produto);
-
-    informacoes.append(
-
-        categoria,
-
-        nome,
-
-        descricao,
-
-        precos,
-
-        botaoComprar
-
-    );
-
-    return informacoes;
-
-}
-
-
-/* 30 - CRIAR CARD COMPLETO */
-
-function criarCard(produto) {
+function criarCardProduto(produto) {
 
     const card = criarElemento(
-
         "article",
-
         "card-produto"
-
     );
 
-    card.dataset.produtoId = String(produto.id);
+    card.dataset.id = produto.id;
 
     card.dataset.categoria = produto.categoria;
 
-    /*
-        data-categoria identifica o card.
+    const imagem = criarImagemProduto(produto);
 
-        A navegacao por categoria sera vinculada
-        somente aos links e botoes apropriados.
-    */
+    const etiqueta = criarEtiqueta(produto);
 
-    const imagem = criarContainerImagem(produto);
+    if (etiqueta) {
 
-    const informacoes =
+        imagem.appendChild(etiqueta);
 
-        criarInformacoesProduto(produto);
+    }
 
-    card.append(
+    const desconto = calcularDesconto(
+        produto.preco,
+        produto.precoAntigo
+    );
 
-        imagem,
+    if (desconto > 0) {
 
-        informacoes
+        imagem.appendChild(
+
+            criarElemento(
+                "span",
+                "desconto-produto",
+                `-${desconto}%`
+            )
+
+        );
+
+    }
+
+    const informacoes = criarElemento(
+        "div",
+        "info-produto"
+    );
+
+    informacoes.append(
+
+        criarElemento(
+            "span",
+            "categoria-produto",
+            produto.categoria
+        ),
+
+        criarElemento(
+            "h3",
+            "nome-produto",
+            produto.nome
+        ),
+
+        criarElemento(
+            "p",
+            "descricao-produto",
+            produto.descricao
+        ),
+
+        criarPrecos(produto),
+
+        criarBotaoComprar(produto)
 
     );
+
+    card.append(imagem, informacoes);
 
     return card;
 
 }
 
 
-/* FIM DA ETAPA 06 */
-
-
 /* ==================================================
-   ETAPA 07 - PESQUISA DE PRODUTOS
+   13 - PESQUISA E FILTROS
 ================================================== */
-
-
-/* 31 - OBTER TEXTO PESQUISADO */
-
-function obterPesquisaAtual() {
-
-    return normalizarTexto(
-
-        elementos.pesquisaProduto?.value || ""
-
-    );
-
-}
-
-
-/* 32 - VERIFICAR CORRESPONDENCIA DA PESQUISA */
-
-function produtoCorrespondePesquisa(produto, pesquisa) {
-
-    if (!pesquisa) {
-
-        return true;
-
-    }
-
-    const textoProduto = normalizarTexto([
-
-        produto.nome,
-
-        produto.categoria,
-
-        produto.descricao,
-
-        produto.etiqueta,
-
-        formatarCodigo(produto.id)
-
-    ].join(" "));
-
-    const termos = pesquisa
-
-        .split(/\s+/)
-
-        .filter(Boolean);
-
-    return termos.every(
-
-        termo => textoProduto.includes(termo)
-
-    );
-
-}
-
-
-/* 33 - CONFIGURAR PESQUISA EM TEMPO REAL */
-
-function configurarPesquisa() {
-
-    if (!elementos.pesquisaProduto) {
-
-        return;
-
-    }
-
-    elementos.pesquisaProduto.addEventListener(
-
-        "input",
-
-        renderizarProdutos
-
-    );
-
-}
-
-
-/* FIM DA ETAPA 07 */
-
-
-/* ==================================================
-   ETAPA 08 - FILTROS POR CATEGORIA
-================================================== */
-
-
-/* 34 - CATEGORIAS DISPONIVEIS */
-
-const categoriasDisponiveis = new Set([
-
-    "Todos",
-
-    ...produtos.map(
-
-        produto => produto.categoria
-
-    )
-
-]);
-
-
-/* 35 - FILTRAR PRODUTOS */
 
 function filtrarProdutos() {
 
-    const pesquisa = obterPesquisaAtual();
+    const pesquisa = normalizarTexto(
+        elementos.pesquisaProduto?.value || ""
+    );
 
-    return produtos.filter(function (produto) {
+    return produtos.filter(produto => {
 
-        const categoriaCorresponde =
+        const categoriaValida =
 
             categoriaAtual === "Todos" ||
 
-            produto.categoria === categoriaAtual;
+            normalizarTexto(produto.categoria) ===
+            normalizarTexto(categoriaAtual);
 
-        const pesquisaCorresponde =
+        const textoProduto = normalizarTexto(
 
-            produtoCorrespondePesquisa(
+            `${produto.nome} ` +
+            `${produto.descricao} ` +
+            `${produto.categoria} ` +
+            `${produto.etiqueta}`
 
-                produto,
-
-                pesquisa
-
-            );
+        );
 
         return (
 
-            categoriaCorresponde &&
+            categoriaValida &&
 
-            pesquisaCorresponde
-
-        );
-
-    });
-
-}
-
-
-/* 36 - ATUALIZAR APARENCIA DOS FILTROS */
-
-function atualizarFiltrosAtivos() {
-
-    elementos.filtros.forEach(function (botao) {
-
-        const ativo =
-
-            botao.dataset.filtro === categoriaAtual;
-
-        botao.classList.toggle(
-
-            "ativo",
-
-            ativo
-
-        );
-
-        botao.setAttribute(
-
-            "aria-pressed",
-
-            String(ativo)
+            textoProduto.includes(pesquisa)
 
         );
 
     });
 
 }
-
-
-/* 37 - SELECIONAR CATEGORIA */
 
 function selecionarCategoria(categoria) {
 
-    if (!categoriasDisponiveis.has(categoria)) {
-
-        console.warn(
-
-            "[Eleganza] Categoria inválida:",
-
-            categoria
-
-        );
-
-        return;
-
-    }
-
     categoriaAtual = categoria;
 
-    atualizarFiltrosAtivos();
+    elementos.filtros.forEach(botao => {
 
-    renderizarProdutos();
+        const selecionado =
 
-}
+            normalizarTexto(botao.dataset.filtro) ===
+            normalizarTexto(categoria);
 
+        botao.classList.toggle(
+            "ativo",
+            selecionado
+        );
 
-/* 38 - CONFIGURAR BOTOES DE FILTRO */
-
-function configurarFiltros() {
-
-    elementos.filtros.forEach(function (botao) {
-
-        botao.addEventListener(
-
-            "click",
-
-            function () {
-
-                selecionarCategoria(
-
-                    botao.dataset.filtro
-
-                );
-
-            }
-
+        botao.setAttribute(
+            "aria-pressed",
+            String(selecionado)
         );
 
     });
 
+    renderizarCatalogo();
+
 }
 
 
-/* FIM DA ETAPA 08 */
-
-
 /* ==================================================
-   ETAPA 09 - ORDENACAO DOS PRODUTOS
+   14 - ORDENAÇÃO DOS PRODUTOS
 ================================================== */
 
+function ordenarProdutos(lista) {
 
-/* 39 - ORDENAR PRODUTOS */
+    const resultado = [...lista];
 
-function ordenarProdutos(listaProdutos) {
-
-    const listaOrdenada = [...listaProdutos];
-
-    const criterio =
-
+    const ordenacao =
         elementos.ordenacao?.value || "padrao";
 
-    switch (criterio) {
-
-
-        /* MENOR PRECO */
+    switch (ordenacao) {
 
         case "menor":
 
-            listaOrdenada.sort(
-
+            resultado.sort(
                 (a, b) => a.preco - b.preco
-
             );
 
             break;
-
-
-        /* MAIOR PRECO */
 
         case "maior":
 
-            listaOrdenada.sort(
-
+            resultado.sort(
                 (a, b) => b.preco - a.preco
-
             );
 
             break;
-
-
-        /* ORDEM ALFABETICA */
 
         case "nome":
 
-            listaOrdenada.sort(
-
+            resultado.sort(
                 (a, b) => a.nome.localeCompare(
-
                     b.nome,
-
-                    "pt-BR",
-
-                    { sensitivity: "base" }
-
+                    "pt-BR"
                 )
-
             );
 
             break;
-
-
-        /* ORDEM ORIGINAL */
-
-        case "padrao":
 
         default:
 
-            listaOrdenada.sort(
-
-                (a, b) => a.id - b.id
-
-            );
-
             break;
 
     }
 
-    return listaOrdenada;
+    return resultado;
 
 }
 
 
-/* 40 - CONFIGURAR ORDENACAO */
+/* ==================================================
+   15 - RENDERIZAÇÃO DO CATÁLOGO
+================================================== */
 
-function configurarOrdenacao() {
+function renderizarCatalogo() {
 
-    if (!elementos.ordenacao) {
+    const grade = elementos.gradeProdutos;
+
+    if (!grade) {
+        return;
+    }
+
+    grade.replaceChildren();
+
+    if (elementos.semResultados) {
+        elementos.semResultados.hidden = true;
+    }
+
+    if (carregando) {
+
+        if (elementos.totalProdutos) {
+
+            elementos.totalProdutos.textContent =
+                "Carregando produtos...";
+
+        }
+
+        grade.setAttribute("aria-busy", "true");
 
         return;
 
     }
 
-    elementos.ordenacao.addEventListener(
+    grade.setAttribute("aria-busy", "false");
+
+    if (erroCatalogo) {
+
+        if (elementos.totalProdutos) {
+
+            elementos.totalProdutos.textContent =
+                "Não foi possível carregar os produtos.";
+
+        }
+
+        const tentarNovamente = criarElemento(
+            "button",
+            "botao-comprar",
+            "Tentar novamente"
+        );
+
+        tentarNovamente.type = "button";
+
+        tentarNovamente.addEventListener(
+            "click",
+            carregarProdutosSupabase
+        );
+
+        grade.appendChild(tentarNovamente);
+
+        return;
+
+    }
+
+    const lista = ordenarProdutos(
+        filtrarProdutos()
+    );
+
+    const fragmento =
+        document.createDocumentFragment();
+
+    lista.forEach(produto => {
+
+        fragmento.appendChild(
+            criarCardProduto(produto)
+        );
+
+    });
+
+    grade.appendChild(fragmento);
+
+    if (elementos.totalProdutos) {
+
+        elementos.totalProdutos.textContent =
+
+            lista.length === 1
+
+                ? "1 produto encontrado"
+
+                : `${lista.length} produtos encontrados`;
+
+    }
+
+    if (elementos.semResultados) {
+
+        elementos.semResultados.hidden =
+            lista.length !== 0;
+
+    }
+
+}
+
+
+/* ==================================================
+   16 - EVENTOS DO CATÁLOGO
+================================================== */
+
+function configurarEventosCatalogo() {
+
+    elementos.pesquisaProduto?.addEventListener(
+
+        "input",
+
+        renderizarCatalogo
+
+    );
+
+    elementos.ordenacao?.addEventListener(
 
         "change",
 
-        renderizarProdutos
+        renderizarCatalogo
 
     );
 
-}
+    elementos.filtros.forEach(botao => {
 
+        botao.addEventListener("click", () => {
 
-/* FIM DA ETAPA 09 */
+            selecionarCategoria(
+                botao.dataset.filtro
+            );
 
-
-/* ==================================================
-   ETAPA 10 - RENDERIZACAO DO CATALOGO
-================================================== */
-
-
-/* 41 - ATUALIZAR CONTADOR */
-
-function atualizarContador(quantidade) {
-
-    if (!elementos.totalProdutos) {
-
-        return;
-
-    }
-
-    let mensagem;
-
-    if (quantidade === 0) {
-
-        mensagem = "Nenhum produto encontrado";
-
-    } else if (quantidade === 1) {
-
-        mensagem = "1 produto encontrado";
-
-    } else {
-
-        mensagem =
-
-            `${quantidade} produtos encontrados`;
-
-    }
-
-    elementos.totalProdutos.textContent = mensagem;
-
-}
-
-
-/* 42 - CONTROLAR MENSAGEM SEM RESULTADOS */
-
-function atualizarEstadoResultados(quantidade) {
-
-    const semProdutos = quantidade === 0;
-
-    elementos.semResultados.hidden = !semProdutos;
-
-    elementos.gradeProdutos.hidden = semProdutos;
-
-}
-
-
-/* 43 - RENDERIZAR TODOS OS PRODUTOS */
-
-function renderizarProdutos() {
-
-    if (!validarElementosCatalogo()) {
-
-        return;
-
-    }
-
-    const produtosFiltrados = filtrarProdutos();
-
-    const produtosOrdenados = ordenarProdutos(
-
-        produtosFiltrados
-
-    );
-
-    const fragmento = document.createDocumentFragment();
-
-    produtosOrdenados.forEach(function (produto) {
-
-        const card = criarCard(produto);
-
-        fragmento.appendChild(card);
-
-    });
-
-    elementos.gradeProdutos.replaceChildren(
-
-        fragmento
-
-    );
-
-    atualizarContador(produtosOrdenados.length);
-
-    atualizarEstadoResultados(
-
-        produtosOrdenados.length
-
-    );
-
-}
-
-
-/* FIM DA ETAPA 10 */
-
-
-/* ==================================================
-   ETAPA 11 - NAVEGACAO E ATENDIMENTO
-================================================== */
-
-
-/* 44 - ROLAR ATE O CATALOGO */
-
-function rolarAteCatalogo() {
-
-    const catalogo = document.getElementById(
-
-        "colecao"
-
-    );
-
-    if (!catalogo) {
-
-        return;
-
-    }
-
-    catalogo.scrollIntoView({
-
-        behavior: comportamentoRolagem(),
-
-        block: "start"
+        });
 
     });
 
 }
 
 
-/* 45 - CONFIGURAR LINKS DE CATEGORIAS */
+/* ==================================================
+   17 - NAVEGAÇÃO E ATENDIMENTO
+================================================== */
 
-function configurarNavegacaoCategorias() {
+function configurarNavegacao() {
 
-    const links = document.querySelectorAll(
-
+    document.querySelectorAll(
         "a[data-categoria], button[data-categoria]"
+    ).forEach(link => {
 
-    );
+        link.addEventListener("click", evento => {
 
-    links.forEach(function (link) {
+            evento.preventDefault();
 
-        link.addEventListener(
+            if (elementos.pesquisaProduto) {
 
-            "click",
-
-            function (evento) {
-
-                const categoria =
-
-                    link.dataset.categoria;
-
-                if (
-
-                    !categoriasDisponiveis.has(categoria)
-
-                ) {
-
-                    return;
-
-                }
-
-                evento.preventDefault();
-
-                if (elementos.pesquisaProduto) {
-
-                    elementos.pesquisaProduto.value = "";
-
-                }
-
-                selecionarCategoria(categoria);
-
-                rolarAteCatalogo();
+                elementos.pesquisaProduto.value = "";
 
             }
 
-        );
+            selecionarCategoria(
+                link.dataset.categoria
+            );
+
+            document.getElementById(
+                "colecao"
+            )?.scrollIntoView({
+
+                behavior: comportamentoRolagem(),
+
+                block: "start"
+
+            });
+
+        });
 
     });
 
-}
-
-
-/* 46 - CONFIGURAR BOTOES DE ATENDIMENTO */
-
-function configurarAtendimento() {
-
-    const botoes = document.querySelectorAll(
-
+    document.querySelectorAll(
         "[data-contato]"
+    ).forEach(botao => {
 
-    );
+        botao.addEventListener("click", evento => {
 
-    botoes.forEach(function (botao) {
+            evento.preventDefault();
 
-        botao.addEventListener(
+            abrirAtendimento();
 
-            "click",
-
-            function (evento) {
-
-                evento.preventDefault();
-
-                abrirAtendimento();
-
-            }
-
-        );
+        });
 
     });
 
 }
-
-
-/* FIM DA ETAPA 11 */
 
 
 /* ==================================================
-   ETAPA 12 - MENU HAMBURGUER RESPONSIVO
+   18 - MENU HAMBÚRGUER RESPONSIVO
 ================================================== */
-
-
-/* 47 - CONFIGURAR MENU MOBILE */
 
 function configurarMenuHamburguer() {
 
@@ -2075,67 +1007,36 @@ function configurarMenuHamburguer() {
 
     const menu = elementos.menuPrincipal;
 
-
-    /* VALIDAR ELEMENTOS */
-
     if (!cabecalho || !botao || !menu) {
-
-        console.warn(
-
-            "[Eleganza] Elementos do menu " +
-
-            "hambúrguer não encontrados."
-
-        );
-
         return;
-
     }
-
-
-    /* EVITAR DUPLICACAO DE EVENTOS */
-
-    if (cabecalho.classList.contains("menu-pronto")) {
-
-        return;
-
-    }
-
-
-    /* DETECTAR TAMANHO DA TELA */
 
     const telaMobile = window.matchMedia(
-
-        `(max-width: ${
-
-            CONFIGURACOES.larguraMenuMobile
-
-        }px)`
-
+        `(max-width: ${CONFIGURACOES.larguraMenuMobile}px)`
     );
 
+    function fecharMenu() {
 
-    /* 48 - VERIFICAR SE O MENU ESTA ABERTO */
+        botao.classList.remove("ativo");
 
-    function menuEstaAberto() {
+        menu.classList.remove("aberto");
 
-        return botao.getAttribute(
+        botao.setAttribute(
+            "aria-expanded",
+            "false"
+        );
 
-            "aria-expanded"
-
-        ) === "true";
+        botao.setAttribute(
+            "aria-label",
+            "Abrir menu de navegação"
+        );
 
     }
-
-
-    /* 49 - ABRIR MENU */
 
     function abrirMenu() {
 
         if (!telaMobile.matches) {
-
             return;
-
         }
 
         botao.classList.add("ativo");
@@ -2143,421 +1044,109 @@ function configurarMenuHamburguer() {
         menu.classList.add("aberto");
 
         botao.setAttribute(
-
             "aria-expanded",
-
             "true"
-
         );
 
         botao.setAttribute(
-
             "aria-label",
-
             "Fechar menu de navegação"
-
         );
 
     }
 
+    botao.addEventListener("click", () => {
 
-    /* 50 - FECHAR MENU */
+        const aberto =
 
-    function fecharMenu(retornarFoco = false) {
+            botao.getAttribute("aria-expanded") ===
+            "true";
 
-        botao.classList.remove("ativo");
+        if (aberto) {
 
-        menu.classList.remove("aberto");
+            fecharMenu();
 
-        botao.setAttribute(
+        } else {
 
-            "aria-expanded",
-
-            "false"
-
-        );
-
-        botao.setAttribute(
-
-            "aria-label",
-
-            "Abrir menu de navegação"
-
-        );
-
-        if (retornarFoco && telaMobile.matches) {
-
-            botao.focus({
-
-                preventScroll: true
-
-            });
+            abrirMenu();
 
         }
 
-    }
-
-
-    /* 51 - ALTERNAR ABERTURA DO MENU */
-
-    botao.addEventListener(
-
-        "click",
-
-        function () {
-
-            if (menuEstaAberto()) {
-
-                fecharMenu();
-
-            } else {
-
-                abrirMenu();
-
-            }
-
-        }
-
-    );
-
-
-    /* 52 - FECHAR AO SELECIONAR UM LINK */
+    });
 
     menu.querySelectorAll(
+        "a, button"
+    ).forEach(link => {
 
-        "a, .atendimento-mobile"
-
-    ).forEach(function (item) {
-
-        item.addEventListener(
-
+        link.addEventListener(
             "click",
-
-            function () {
-
-                if (
-
-                    telaMobile.matches &&
-
-                    menuEstaAberto()
-
-                ) {
-
-                    fecharMenu(true);
-
-                }
-
-            }
-
+            fecharMenu
         );
 
     });
 
+    document.addEventListener("click", evento => {
 
-    /* 53 - FECHAR AO CLICAR FORA */
+        if (!cabecalho.contains(evento.target)) {
 
-    document.addEventListener(
+            fecharMenu();
 
-        "click",
+        }
 
-        function (evento) {
+    });
 
-            if (
+    document.addEventListener("keydown", evento => {
 
-                !telaMobile.matches ||
+        if (evento.key === "Escape") {
 
-                !menuEstaAberto()
+            const estavaAberto =
+                botao.getAttribute("aria-expanded") ===
+                "true";
 
-            ) {
+            fecharMenu();
 
-                return;
-
-            }
-
-            const clicouDentro =
-
-                cabecalho.contains(evento.target);
-
-            if (!clicouDentro) {
-
-                const focoDentroMenu =
-
-                    menu.contains(document.activeElement);
-
-                fecharMenu(focoDentroMenu);
-
+            if (estavaAberto) {
+                botao.focus();
             }
 
         }
 
-    );
+    });
 
-
-    /* 54 - FECHAR COM A TECLA ESC */
-
-    document.addEventListener(
-
-        "keydown",
-
-        function (evento) {
-
-            if (
-
-                evento.key === "Escape" &&
-
-                menuEstaAberto()
-
-            ) {
-
-                evento.preventDefault();
-
-                fecharMenu(true);
-
-            }
-
-        }
-
-    );
-
-
-    /* 55 - FECHAR QUANDO A TELA MUDAR */
-
-    function tratarMudancaTela() {
-
-        const focoDentroMenu =
-
-            menu.contains(document.activeElement);
-
-        const focoNoHamburguer =
-
-            document.activeElement === botao;
-
-        fecharMenu(
-
-            telaMobile.matches && focoDentroMenu
-
-        );
-
-        if (
-
-            !telaMobile.matches &&
-
-            focoNoHamburguer
-
-        ) {
-
-            menu.querySelector("a")?.focus({
-
-                preventScroll: true
-
-            });
-
-        }
-
-    }
-
-    if (
-
-        typeof telaMobile.addEventListener === "function"
-
-    ) {
-
-        telaMobile.addEventListener(
-
-            "change",
-
-            tratarMudancaTela
-
-        );
-
-    } else if (
-
-        typeof telaMobile.addListener === "function"
-
-    ) {
-
-        telaMobile.addListener(tratarMudancaTela);
-
-    }
-
-
-    /* 56 - ATIVAR MENU HAMBURGUER */
+    telaMobile.addEventListener("change", fecharMenu);
 
     fecharMenu();
 
     cabecalho.classList.add("menu-pronto");
 
-    console.info(
-
-        "[Eleganza] Menu hambúrguer inicializado."
-
-    );
-
 }
 
 
-/* FIM DA ETAPA 12 */
-
-
 /* ==================================================
-   ETAPA 13 - BOTAO FLUTUANTE VOLTAR AO TOPO
-
-   O WhatsApp flutuante nao faz parte do projeto.
-
-   Este e o unico botao flutuante utilizado.
+   19 - BOTÃO VOLTAR AO TOPO
 ================================================== */
-
-
-/* 57 - CONFIGURAR BOTAO VOLTAR AO TOPO */
 
 function configurarVoltarTopo() {
 
     const botao = elementos.voltarTopo;
 
     if (!botao) {
-
-        console.warn(
-
-            "[Eleganza] Botão voltar ao topo " +
-
-            "não encontrado."
-
-        );
-
         return;
-
     }
 
+    function atualizarBotao() {
 
-    /* EVITAR DUPLICACAO DE EVENTOS */
+        const visivel =
 
-    if (botao.dataset.inicializado === "true") {
-
-        return;
-
-    }
-
-    botao.dataset.inicializado = "true";
-
-
-    /* REMOVER O ATRIBUTO HIDDEN DO HTML */
-
-    /*
-        O CSS possui:
-
-        [hidden] {
-            display: none !important;
-        }
-
-        Portanto, removemos hidden para permitir
-        que a classe .visivel controle o botao.
-    */
-
-    botao.hidden = false;
-
-    botao.tabIndex = -1;
-
-    botao.setAttribute("aria-hidden", "true");
-
-
-    /* CONTROLE DE DESEMPENHO DA ROLAGEM */
-
-    let atualizacaoPendente = false;
-
-
-    /* 58 - ATUALIZAR VISIBILIDADE */
-
-    function atualizarVisibilidade() {
-
-        const distancia =
-
-            window.scrollY ||
-
-            document.documentElement.scrollTop ||
-
-            0;
-
-        const deveExibir =
-
-            distancia >=
-
+            window.scrollY >
             CONFIGURACOES.distanciaVoltarTopo;
 
-        /*
-            Evita esconder um elemento que ainda
-            possui o foco do teclado.
-        */
-
-        if (
-
-            !deveExibir &&
-
-            document.activeElement === botao
-
-        ) {
-
-            const identidade = document.querySelector(
-
-                ".identidade"
-
-            );
-
-            if (identidade) {
-
-                identidade.focus({
-
-                    preventScroll: true
-
-                });
-
-            } else {
-
-                botao.blur();
-
-            }
-
-        }
-
         botao.classList.toggle(
-
             "visivel",
-
-            deveExibir
-
+            visivel
         );
 
-        botao.tabIndex = deveExibir ? 0 : -1;
-
-        botao.setAttribute(
-
-            "aria-hidden",
-
-            String(!deveExibir)
-
-        );
-
-    }
-
-
-    /* 59 - CONTROLAR EVENTO DE ROLAGEM */
-
-    function solicitarAtualizacao() {
-
-        if (atualizacaoPendente) {
-
-            return;
-
-        }
-
-        atualizacaoPendente = true;
-
-        window.requestAnimationFrame(function () {
-
-            atualizarVisibilidade();
-
-            atualizacaoPendente = false;
-
-        });
+        botao.tabIndex = visivel ? 0 : -1;
 
     }
 
@@ -2565,245 +1154,82 @@ function configurarVoltarTopo() {
 
         "scroll",
 
-        solicitarAtualizacao,
+        atualizarBotao,
 
         { passive: true }
 
     );
 
-    window.addEventListener(
+    botao.addEventListener("click", evento => {
 
-        "resize",
+        evento.preventDefault();
 
-        solicitarAtualizacao
+        window.scrollTo({
 
-    );
+            top: 0,
 
-    window.addEventListener(
+            behavior: comportamentoRolagem()
 
-        "pageshow",
+        });
 
-        solicitarAtualizacao
+    });
 
-    );
-
-
-    /* 60 - VOLTAR AO INICIO DA PAGINA */
-
-    botao.addEventListener(
-
-        "click",
-
-        function () {
-
-            const identidade = document.querySelector(
-
-                ".identidade"
-
-            );
-
-            if (identidade) {
-
-                identidade.focus({
-
-                    preventScroll: true
-
-                });
-
-            }
-
-            window.scrollTo({
-
-                top: 0,
-
-                left: 0,
-
-                behavior: comportamentoRolagem()
-
-            });
-
-        }
-
-    );
-
-
-    /* 61 - VERIFICACAO INICIAL */
-
-    atualizarVisibilidade();
-
-    console.info(
-
-        "[Eleganza] Botão voltar ao topo inicializado."
-
-    );
+    atualizarBotao();
 
 }
 
 
-/* FIM DA ETAPA 13 */
-
-
 /* ==================================================
-   ETAPA 14 - ANO AUTOMATICO DO RODAPE
+   20 - ANO AUTOMÁTICO
 ================================================== */
-
-
-/* 62 - ATUALIZAR ANO */
 
 function atualizarAno() {
 
-    if (!elementos.anoAtual) {
+    if (elementos.anoAtual) {
 
-        return;
+        elementos.anoAtual.textContent =
+            new Date().getFullYear();
 
     }
 
-    elementos.anoAtual.textContent =
-
-        String(new Date().getFullYear());
-
 }
-
-
-/* FIM DA ETAPA 14 */
 
 
 /* ==================================================
-   ETAPA 15 - INICIALIZACAO DO SISTEMA
+   21 - INICIALIZAÇÃO DA LOJA
 ================================================== */
 
-
-/* 63 - EXIBIR INFORMACOES NO CONSOLE */
-
-function exibirInformacoesSistema() {
-
-    console.info(
-
-        "========================================"
-
-    );
-
-    console.info(
-
-        "ELEGANZA - FASHION STORE"
-
-    );
-
-    console.info(
-
-        "Sistema inicializado."
-
-    );
-
-    console.info(
-
-        `Total de produtos: ${produtos.length}`
-
-    );
-
-    console.info(
-
-        `Total de categorias: ${
-
-            categoriasDisponiveis.size - 1
-
-        }`
-
-    );
-
-    console.info(
-
-        "WhatsApp flutuante: desativado."
-
-    );
-
-    console.info(
-
-        "========================================"
-
-    );
-
-    if (!obterNumeroWhatsApp()) {
-
-        console.warn(
-
-            "[Eleganza] O número do WhatsApp " +
-
-            "ainda precisa ser configurado."
-
-        );
-
-    }
-
-}
-
-
-/* 64 - INICIAR LOJA */
-
-function iniciarLoja() {
+async function inicializarLoja() {
 
     if (lojaInicializada) {
-
         return;
-
     }
 
     lojaInicializada = true;
 
-
-    /* CAPTURAR ELEMENTOS */
-
     capturarElementos();
 
+    configurarEventosCatalogo();
 
-    /* INICIALIZAR FUNCOES INDEPENDENTES */
-
-    atualizarAno();
+    configurarNavegacao();
 
     configurarMenuHamburguer();
 
     configurarVoltarTopo();
 
-    configurarAtendimento();
+    atualizarAno();
 
+    selecionarCategoria(
+        CONFIGURACOES.categoriaInicial
+    );
 
-    /* INICIALIZAR CATALOGO */
+    await carregarProdutosSupabase();
 
-    if (validarElementosCatalogo()) {
-
-        configurarPesquisa();
-
-        configurarFiltros();
-
-        configurarOrdenacao();
-
-        configurarNavegacaoCategorias();
-
-        atualizarFiltrosAtivos();
-
-        renderizarProdutos();
-
-    } else {
-
-        console.error(
-
-            "[Eleganza] Não foi possível " +
-
-            "inicializar o catálogo."
-
-        );
-
-    }
-
-
-    /* INFORMACOES DO SISTEMA */
-
-    exibirInformacoesSistema();
+    console.info(
+        "[Eleganza] Loja inicializada."
+    );
 
 }
-
-
-/* 65 - AGUARDAR CARREGAMENTO DO HTML */
 
 if (document.readyState === "loading") {
 
@@ -2811,7 +1237,7 @@ if (document.readyState === "loading") {
 
         "DOMContentLoaded",
 
-        iniciarLoja,
+        inicializarLoja,
 
         { once: true }
 
@@ -2819,25 +1245,13 @@ if (document.readyState === "loading") {
 
 } else {
 
-    iniciarLoja();
+    inicializarLoja();
 
 }
 
 
 /* ==================================================
-   FIM DO SCRIPT.JS
-
+   FIM DO ARQUIVO
    ELEGANZA - FASHION STORE
-   MODA FEMININA
-
-   HTML + CSS + JAVASCRIPT
-
-   20 PRODUTOS
-   PESQUISA INTELIGENTE
-   FILTROS POR CATEGORIA
-   ORDENACAO AUTOMATICA
-   INTEGRACAO COM WHATSAPP
-   MENU HAMBURGUER
-   BOTAO VOLTAR AO TOPO
-   ANO AUTOMATICO
+   CATÁLOGO INTEGRADO AO SUPABASE
 ================================================== */

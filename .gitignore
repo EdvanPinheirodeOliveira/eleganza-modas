@@ -1,0 +1,37 @@
+
+# ==========================================
+# ELEGANZA - FASHION STORE
+# CONFIGURACAO DO GIT
+# ==========================================
+
+# Arquivos de backup
+*.bak
+*.bak.*
+*.backup
+*-backup.js
+
+# Arquivos de teste
+teste-supabase.html
+
+# Credenciais privadas
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencias
+node_modules/
+
+# Arquivos temporarios
+*.tmp
+*.log
+
+# Configuracoes locais
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# FIM
+# ==========================================
