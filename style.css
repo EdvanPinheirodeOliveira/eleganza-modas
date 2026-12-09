@@ -3372,6 +3372,139 @@ img {
 }
 
 
+
+/* ==========================================
+   ELEGANZA - BOTOES DOS CARDS DE BENEFICIOS
+========================================== */
+
+.beneficio > div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+}
+
+.beneficio p {
+    margin-bottom: 16px;
+}
+
+/* ESTILO DOS QUATRO BOTOES */
+
+.beneficios .beneficio-acao,
+.beneficio button,
+.beneficio a {
+
+    appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 240px;
+    min-height: 44px;
+
+    margin-top: auto;
+    padding: 12px 16px;
+
+    background-color: var(--primaria-escura);
+    color: var(--branco);
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-family: var(--fonte-principal);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 10px rgba(148, 80, 91, 0.15);
+
+    transition:
+        background-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+
+@media (hover: hover) {
+
+    .beneficios .beneficio-acao:hover,
+    .beneficio button:hover,
+    .beneficio a:hover {
+
+        background-color: #783e48;
+        color: #ffffff;
+
+        transform: translateY(-2px);
+
+        box-shadow: 0 6px 15px rgba(148, 80, 91, 0.25);
+    }
+}
+
+/* EFEITO AO CLICAR */
+
+.beneficios .beneficio-acao:active,
+.beneficio button:active,
+.beneficio a:active {
+
+    transform: scale(0.97);
+}
+
+/* ACESSIBILIDADE */
+
+.beneficios .beneficio-acao:focus-visible,
+.beneficio button:focus-visible,
+.beneficio a:focus-visible {
+
+    outline: 3px solid var(--primaria);
+    outline-offset: 4px;
+}
+
+/* RESPONSIVIDADE PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .beneficios .beneficio-acao,
+    .beneficio button,
+    .beneficio a {
+
+        font-size: 11px;
+        padding: 10px 8px;
+        min-height: 44px;
+        border-radius: 7px;
+    }
+
+    .beneficio p {
+        margin-bottom: 12px;
+    }
+}
+
+/* ACESSIBILIDADE DAS ANIMACOES */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .beneficios .beneficio-acao,
+    .beneficio button,
+    .beneficio a {
+
+        transition: none;
+        transform: none;
+    }
+}
+
+/* ==========================================
+   FIM - BOTOES DOS CARDS DE BENEFICIOS
+========================================== */
+
+
 /* ==================================================
    FIM DO STYLE.CSS
 
