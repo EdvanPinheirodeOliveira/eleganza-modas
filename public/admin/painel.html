@@ -1,0 +1,1291 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- ========================================
+         01 - CONFIGURAÇÕES DA PÁGINA
+    ========================================= -->
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Eleganza | Painel Administrativo</title>
+
+    <!-- ========================================
+         02 - FONTES E ESTILIZAÇÃO
+    ========================================= -->
+
+    <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="./admin.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+
+</head>
+
+<body class="pagina-painel">
+
+    <!-- ========================================
+         03 - VERIFICAÇÃO DE SEGURANÇA
+    ========================================= -->
+
+    <div id="telaCarregamento"
+        class="tela-carregamento"
+        role="status"
+        aria-live="polite">
+
+        <div class="carregamento-conteudo">
+
+            <h1>Eleganza</h1>
+
+            <span>FASHION STORE</span>
+
+            <div class="carregamento-spinner"></div>
+
+            <p id="mensagemCarregamento">
+                Verificando acesso administrativo...
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================
+         04 - ESTRUTURA PRINCIPAL
+    ========================================= -->
+
+    <div id="painelAdmin"
+        class="painel-admin"
+        hidden>
+
+        <!-- ====================================
+             05 - MENU LATERAL
+        ===================================== -->
+
+        <aside id="menuLateral" class="menu-lateral">
+
+            <div class="marca-admin">
+
+                <h1>Eleganza</h1>
+
+                <span>FASHION STORE</span>
+
+            </div>
+
+            <div class="menu-titulo">
+
+                ADMINISTRAÇÃO
+
+            </div>
+
+            <nav class="navegacao-admin"
+                aria-label="Menu administrativo">
+
+                <button type="button"
+                    class="menu-item ativo"
+                    data-secao="dashboard">
+
+                    Visão geral
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="produtos">
+
+                    Produtos
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="novo-produto">
+
+                    Novo produto
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="fotografias">
+
+                    Fotografias
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="categorias">
+
+                    Categorias
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="estoque">
+
+                    Estoque
+
+                </button>
+
+                <button type="button"
+                    class="menu-item"
+                    data-secao="banners">
+
+                    Banners
+
+                </button>
+
+            </nav>
+
+            <div class="menu-rodape">
+
+                <a href="../index.html"
+                    class="menu-item"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    Visualizar loja
+
+                </a>
+
+                <button type="button"
+                    id="botaoSair"
+                    class="menu-item botao-sair">
+
+                    Sair da conta
+
+                </button>
+
+            </div>
+
+        </aside>
+
+        <div id="sobreposicaoMenu"
+            class="sobreposicao-menu"
+            hidden>
+        </div>
+
+        <!-- ====================================
+             06 - CONTEÚDO PRINCIPAL
+        ===================================== -->
+
+        <div class="area-principal">
+
+            <!-- CABEÇALHO ADMINISTRATIVO -->
+
+            <header class="cabecalho-admin">
+
+                <button type="button"
+                    id="botaoMenu"
+                    class="botao-menu"
+                    aria-label="Abrir menu"
+                    aria-controls="menuLateral"
+                    aria-expanded="false">
+
+                    &#9776;
+
+                </button>
+
+                <div class="cabecalho-titulo">
+
+                    <h2 id="tituloPagina">
+
+                        Visão geral
+
+                    </h2>
+
+                    <p>Painel administrativo</p>
+
+                </div>
+
+                <div class="perfil-admin">
+
+                    <div class="avatar-admin">
+
+                        A
+
+                    </div>
+
+                    <div class="perfil-informacoes">
+
+                        <strong id="nomeAdministrador">
+
+                            Administrador
+
+                        </strong>
+
+                        <span id="emailAdministrador"></span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- MENSAGENS DO SISTEMA -->
+
+            <div id="mensagemSistema"
+                class="mensagem-sistema"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <main class="conteudo-admin">
+
+                <!-- ============================
+                     07 - VISÃO GERAL
+                ============================= -->
+
+                <section id="secao-dashboard"
+                    class="secao-admin ativa">
+
+                    <div class="boas-vindas">
+
+                        <div>
+
+                            <span>GESTÃO DA LOJA</span>
+
+                            <h2>Bem-vindo à Eleganza!</h2>
+
+                            <p>
+                                Gerencie seus produtos,
+                                fotografias e coleções
+                                em um único lugar.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                            class="botao-primario"
+                            data-abrir-secao="novo-produto">
+
+                            + Novo produto
+
+                        </button>
+
+                    </div>
+
+                    <!-- INDICADORES -->
+
+                    <div class="grade-indicadores">
+
+                        <article class="card-indicador">
+
+                            <span>Total de produtos</span>
+
+                            <strong id="totalProdutos">
+
+                                —
+
+                            </strong>
+
+                            <small>Produtos cadastrados</small>
+
+                        </article>
+
+                        <article class="card-indicador">
+
+                            <span>Produtos ativos</span>
+
+                            <strong id="totalProdutosAtivos">
+
+                                —
+
+                            </strong>
+
+                            <small>Disponíveis na loja</small>
+
+                        </article>
+
+                        <article class="card-indicador">
+
+                            <span>Categorias</span>
+
+                            <strong id="totalCategorias">
+
+                                —
+
+                            </strong>
+
+                            <small>Categorias cadastradas</small>
+
+                        </article>
+
+                        <article class="card-indicador">
+
+                            <span>Estoque baixo</span>
+
+                            <strong id="totalEstoqueBaixo">
+
+                                —
+
+                            </strong>
+
+                            <small>Itens que precisam de atenção</small>
+
+                        </article>
+
+                    </div>
+
+                    <!-- ACESSO RÁPIDO -->
+
+                    <div class="bloco-admin">
+
+                        <h3>Acesso rápido</h3>
+
+                        <div class="grade-acessos">
+
+                            <button type="button"
+                                class="card-acesso"
+                                data-abrir-secao="novo-produto">
+
+                                Cadastrar produto
+
+                            </button>
+
+                            <button type="button"
+                                class="card-acesso"
+                                data-abrir-secao="fotografias">
+
+                                Adicionar fotografias
+
+                            </button>
+
+                            <button type="button"
+                                class="card-acesso"
+                                data-abrir-secao="categorias">
+
+                                Gerenciar categorias
+
+                            </button>
+
+                            <button type="button"
+                                class="card-acesso"
+                                data-abrir-secao="banners">
+
+                                Atualizar banners
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PRODUTOS RECENTES -->
+
+                    <div class="bloco-admin">
+
+                        <div class="bloco-cabecalho">
+
+                            <h3>Produtos recentes</h3>
+
+                            <button type="button"
+                                class="botao-secundario"
+                                data-abrir-secao="produtos">
+
+                                Ver todos
+
+                            </button>
+
+                        </div>
+
+                        <div id="produtosRecentes">
+
+                            <p>Aguardando carregamento...</p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ============================
+                     08 - GERENCIAMENTO DE PRODUTOS
+                ============================= -->
+
+                <section id="secao-produtos"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2>Produtos</h2>
+
+                            <p>
+                                Gerencie os produtos da loja.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                            class="botao-primario"
+                            data-abrir-secao="novo-produto">
+
+                            + Novo produto
+
+                        </button>
+
+                    </div>
+
+                    <div class="bloco-admin">
+
+                        <div class="filtros-admin">
+
+                            <input type="search"
+                                id="pesquisaProdutos"
+                                aria-label="Pesquisar produtos"
+                                placeholder="Pesquisar produto...">
+
+                            <select id="filtroCategoria"
+                                aria-label="Filtrar categoria">
+
+                                <option value="">
+                                    Todas as categorias
+                                </option>
+
+                            </select>
+
+                            <select id="filtroStatus"
+                                aria-label="Filtrar status">
+
+                                <option value="">
+                                    Todos os status
+                                </option>
+
+                                <option value="true">
+                                    Ativos
+                                </option>
+
+                                <option value="false">
+                                    Inativos
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="tabela-responsiva">
+
+                            <table class="tabela-admin">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th scope="col">Foto</th>
+                                        <th scope="col">Produto</th>
+                                        <th scope="col">Categoria</th>
+                                        <th scope="col">Preço</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Ações</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaProdutos">
+
+                                    <tr>
+
+                                        <td colspan="6">
+                                            Aguardando carregamento...
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ============================
+                     09 - CADASTRO DE PRODUTOS
+                ============================= -->
+
+                <section id="secao-novo-produto"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2 id="tituloFormularioProduto">
+
+                                Novo produto
+
+                            </h2>
+
+                            <p>
+                                Preencha as informações do produto.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="formProduto"
+                        class="form-admin bloco-admin">
+
+                        <input type="hidden"
+                            id="produtoId">
+
+                        <div class="grade-formulario">
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoNome">
+
+                                    Nome do produto
+
+                                </label>
+
+                                <input type="text"
+                                    id="produtoNome"
+                                    maxlength="150"
+                                    required>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoCategoria">
+
+                                    Categoria
+
+                                </label>
+
+                                <select id="produtoCategoria"
+                                    required>
+
+                                    <option value="">
+                                        Selecione uma categoria
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoPreco">
+
+                                    Preço atual (R$)
+
+                                </label>
+
+                                <input type="number"
+                                    id="produtoPreco"
+                                    min="0"
+                                    step="0.01"
+                                    required>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoPrecoAntigo">
+
+                                    Preço anterior (R$)
+
+                                </label>
+
+                                <input type="number"
+                                    id="produtoPrecoAntigo"
+                                    min="0"
+                                    step="0.01">
+
+                            </div>
+
+                            <div class="campo-formulario campo-completo">
+
+                                <label for="produtoDescricao">
+
+                                    Descrição
+
+                                </label>
+
+                                <textarea id="produtoDescricao"
+                                    rows="5"
+                                    maxlength="3000">
+                                </textarea>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoEtiqueta">
+
+                                    Etiqueta
+
+                                </label>
+
+                                <select id="produtoEtiqueta">
+
+                                    <option value="">
+                                        Nenhuma
+                                    </option>
+
+                                    <option value="Novidade">
+                                        Novidade
+                                    </option>
+
+                                    <option value="Promoção">
+                                        Promoção
+                                    </option>
+
+                                    <option value="Destaque">
+                                        Destaque
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="produtoAtivo">
+
+                                    Status
+
+                                </label>
+
+                                <select id="produtoAtivo">
+
+                                    <option value="true">
+                                        Ativo
+                                    </option>
+
+                                    <option value="false">
+                                        Inativo
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- FOTOGRAFIAS DO PRODUTO -->
+
+                        <div class="area-fotografias">
+
+                            <h3>Fotografias do produto</h3>
+
+                            <p>
+                                Selecione uma ou mais imagens.
+                            </p>
+
+                            <label for="produtoFotos"
+                                class="area-upload">
+
+                                <strong>
+                                    Selecionar fotografias
+                                </strong>
+
+                                <span>
+                                    JPG, PNG ou WebP
+                                </span>
+
+                            </label>
+
+                            <input type="file"
+                                id="produtoFotos"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple>
+
+                            <div id="previewFotos"
+                                class="grade-fotografias">
+                            </div>
+
+                            <div id="fotosExistentes"
+                                class="grade-fotografias">
+                            </div>
+
+                        </div>
+
+                        <!-- BOTÕES DO FORMULÁRIO -->
+
+                        <div class="acoes-formulario">
+
+                            <button type="button"
+                                id="cancelarProduto"
+                                class="botao-secundario"
+                                data-abrir-secao="produtos">
+
+                                Cancelar
+
+                            </button>
+
+                            <button type="submit"
+                                id="salvarProduto"
+                                class="botao-primario"
+                                disabled>
+
+                                Salvar produto
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- ============================
+                     10 - GERENCIAMENTO DE FOTOS
+                ============================= -->
+
+                <section id="secao-fotografias"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2>Fotografias</h2>
+
+                            <p>
+                                Adicione e organize as imagens
+                                dos produtos.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="formFotografias"
+                        class="bloco-admin form-admin">
+
+                        <div class="campo-formulario">
+
+                            <label for="fotoProduto">
+
+                                Selecione o produto
+
+                            </label>
+
+                            <select id="fotoProduto"
+                                required>
+
+                                <option value="">
+                                    Selecione um produto
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="campo-formulario">
+
+                            <label for="novasFotografias">
+
+                                Novas fotografias
+
+                            </label>
+
+                            <input type="file"
+                                id="novasFotografias"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                required>
+
+                        </div>
+
+                        <div id="previewNovasFotografias"
+                            class="grade-fotografias">
+                        </div>
+
+                        <button type="submit"
+                            id="enviarFotografias"
+                            class="botao-primario"
+                            disabled>
+
+                            Enviar fotografias
+
+                        </button>
+
+                    </form>
+
+                    <div class="bloco-admin">
+
+                        <h3>Fotografias cadastradas</h3>
+
+                        <div id="listaFotografias"
+                            class="grade-fotografias">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ============================
+                     11 - GERENCIAMENTO DE CATEGORIAS
+                ============================= -->
+
+                <section id="secao-categorias"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2>Categorias</h2>
+
+                            <p>
+                                Organize as coleções da loja.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="formCategoria"
+                        class="bloco-admin form-admin">
+
+                        <input type="hidden"
+                            id="categoriaId">
+
+                        <div class="campo-formulario">
+
+                            <label for="categoriaNome">
+
+                                Nome da categoria
+
+                            </label>
+
+                            <input type="text"
+                                id="categoriaNome"
+                                maxlength="100"
+                                required>
+
+                        </div>
+
+                        <div class="campo-formulario">
+
+                            <label for="categoriaAtiva">
+
+                                Status
+
+                            </label>
+
+                            <select id="categoriaAtiva">
+
+                                <option value="true">
+                                    Ativa
+                                </option>
+
+                                <option value="false">
+                                    Inativa
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit"
+                            id="salvarCategoria"
+                            class="botao-primario"
+                            disabled>
+
+                            Salvar categoria
+
+                        </button>
+
+                    </form>
+
+                    <div class="bloco-admin">
+
+                        <div class="tabela-responsiva">
+
+                            <table class="tabela-admin">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th scope="col">Categoria</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Ações</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaCategorias">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ============================
+                     12 - GERENCIAMENTO DE ESTOQUE
+                ============================= -->
+
+                <section id="secao-estoque"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2>Estoque</h2>
+
+                            <p>
+                                Gerencie tamanhos, cores
+                                e quantidades.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="formEstoque"
+                        class="bloco-admin form-admin">
+
+                        <input type="hidden"
+                            id="variacaoId">
+
+                        <div class="grade-formulario">
+
+                            <div class="campo-formulario">
+
+                                <label for="estoqueProduto">
+
+                                    Produto
+
+                                </label>
+
+                                <select id="estoqueProduto"
+                                    required>
+
+                                    <option value="">
+                                        Selecione um produto
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="estoqueTamanho">
+
+                                    Tamanho
+
+                                </label>
+
+                                <input type="text"
+                                    id="estoqueTamanho"
+                                    placeholder="P, M, G, GG..."
+                                    required>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="estoqueCor">
+
+                                    Cor
+
+                                </label>
+
+                                <input type="text"
+                                    id="estoqueCor"
+                                    required>
+
+                            </div>
+
+                            <div class="campo-formulario">
+
+                                <label for="estoqueQuantidade">
+
+                                    Quantidade
+
+                                </label>
+
+                                <input type="number"
+                                    id="estoqueQuantidade"
+                                    min="0"
+                                    step="1"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                            id="salvarEstoque"
+                            class="botao-primario"
+                            disabled>
+
+                            Salvar estoque
+
+                        </button>
+
+                    </form>
+
+                    <div class="bloco-admin">
+
+                        <div class="tabela-responsiva">
+
+                            <table class="tabela-admin">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th scope="col">Produto</th>
+                                        <th scope="col">Tamanho</th>
+                                        <th scope="col">Cor</th>
+                                        <th scope="col">Quantidade</th>
+                                        <th scope="col">Ações</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaEstoque">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ============================
+                     13 - GERENCIAMENTO DE BANNERS
+                ============================= -->
+
+                <section id="secao-banners"
+                    class="secao-admin"
+                    hidden>
+
+                    <div class="secao-cabecalho">
+
+                        <div>
+
+                            <h2>Banners</h2>
+
+                            <p>
+                                Atualize as campanhas
+                                promocionais da loja.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="formBanner"
+                        class="bloco-admin form-admin">
+
+                        <input type="hidden"
+                            id="bannerId">
+
+                        <div class="campo-formulario">
+
+                            <label for="bannerTitulo">
+
+                                Título do banner
+
+                            </label>
+
+                            <input type="text"
+                                id="bannerTitulo"
+                                required>
+
+                        </div>
+
+                        <div class="campo-formulario">
+
+                            <label for="bannerDescricao">
+
+                                Descrição
+
+                            </label>
+
+                            <textarea id="bannerDescricao"
+                                rows="4">
+                            </textarea>
+
+                        </div>
+
+                        <div class="campo-formulario">
+
+                            <label for="bannerImagem">
+
+                                Imagem do banner
+
+                            </label>
+
+                            <input type="file"
+                                id="bannerImagem"
+                                accept="image/jpeg,image/png,image/webp">
+
+                        </div>
+
+                        <div id="previewBanner"
+                            class="preview-banner">
+                        </div>
+
+                        <div class="campo-formulario">
+
+                            <label for="bannerAtivo">
+
+                                Status
+
+                            </label>
+
+                            <select id="bannerAtivo">
+
+                                <option value="true">
+                                    Ativo
+                                </option>
+
+                                <option value="false">
+                                    Inativo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit"
+                            id="salvarBanner"
+                            class="botao-primario"
+                            disabled>
+
+                            Salvar banner
+
+                        </button>
+
+                    </form>
+
+                    <div class="bloco-admin">
+
+                        <h3>Banners cadastrados</h3>
+
+                        <div id="listaBanners"
+                            class="grade-banners">
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+            <!-- =================================
+                 14 - RODAPÉ ADMINISTRATIVO
+            ================================== -->
+
+            <footer class="rodape-admin">
+
+                <p>
+                    Eleganza Fashion Store
+                    — Painel Administrativo
+                </p>
+
+                <span>Ambiente de gerenciamento da loja</span>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================
+         15 - CONFIRMAÇÃO DE EXCLUSÃO
+    ========================================= -->
+
+    <dialog id="modalConfirmacao"
+        class="modal-confirmacao"
+        aria-labelledby="tituloConfirmacao">
+
+        <div class="modal-conteudo">
+
+            <h2 id="tituloConfirmacao">
+
+                Confirmar operação
+
+            </h2>
+
+            <p id="mensagemConfirmacao">
+
+                Deseja realmente continuar?
+
+            </p>
+
+            <div class="modal-acoes">
+
+                <button type="button"
+                    id="cancelarConfirmacao"
+                    class="botao-secundario">
+
+                    Cancelar
+
+                </button>
+
+                <button type="button"
+                    id="confirmarOperacao"
+                    class="botao-perigo">
+
+                    Confirmar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <!-- ========================================
+         16 - FUNCIONALIDADES ADMINISTRATIVAS
+    ========================================= -->
+
+    <script type="module" src="./admin.js"></script>
+
+</body>
+
+</html>

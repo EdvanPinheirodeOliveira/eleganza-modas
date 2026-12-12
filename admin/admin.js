@@ -1,4 +1,3 @@
-
 // ==================================================
 // ELEGANZA - FASHION STORE
 // PAINEL ADMINISTRATIVO
@@ -132,7 +131,9 @@ function mostrarMensagem(mensagem, tipo = "sucesso") {
     elementos.mensagemSistema.hidden = false;
 
     temporizadorMensagem = setTimeout(() => {
+
         elementos.mensagemSistema.hidden = true;
+
     }, 6000);
 
 }
@@ -143,7 +144,9 @@ function mostrarMensagem(mensagem, tipo = "sucesso") {
 // ==================================================
 
 function voltarParaLogin() {
+
     window.location.replace("./index.html");
+
 }
 
 
@@ -164,8 +167,11 @@ async function verificarAcesso() {
         } = await supabase.auth.getUser();
 
         if (erroUsuario || !user) {
+
             voltarParaLogin();
+
             return false;
+
         }
 
         estado.usuario = user;
@@ -179,13 +185,19 @@ async function verificarAcesso() {
         } = await supabase.rpc("eh_administrador");
 
         if (erroPermissao) {
+
             throw erroPermissao;
+
         }
 
         if (autorizado !== true) {
+
             await supabase.auth.signOut();
+
             voltarParaLogin();
+
             return false;
+
         }
 
         const {
@@ -199,13 +211,19 @@ async function verificarAcesso() {
             .single();
 
         if (erroAdministrador) {
+
             throw erroAdministrador;
+
         }
 
         if (!administrador) {
+
             await supabase.auth.signOut();
+
             voltarParaLogin();
+
             return false;
+
         }
 
         estado.administrador = administrador;
@@ -220,6 +238,7 @@ async function verificarAcesso() {
         );
 
         elementos.painelAdmin.hidden = true;
+
         elementos.telaCarregamento.hidden = false;
 
         elementos.mensagemCarregamento.textContent =
@@ -269,6 +288,7 @@ function liberarPainel() {
     preencherPerfil();
 
     elementos.telaCarregamento.hidden = true;
+
     elementos.painelAdmin.hidden = false;
 
 }
@@ -281,7 +301,9 @@ function liberarPainel() {
 function abrirSecao(nomeSecao) {
 
     if (estado.salvandoProduto) {
+
         return;
+
     }
 
     const secaoDestino = document.getElementById(
@@ -289,16 +311,22 @@ function abrirSecao(nomeSecao) {
     );
 
     if (!secaoDestino) {
+
         return;
+
     }
 
     document.querySelectorAll(".secao-admin")
         .forEach(secao => {
+
             secao.hidden = true;
+
             secao.classList.remove("ativa");
+
         });
 
     secaoDestino.hidden = false;
+
     secaoDestino.classList.add("ativa");
 
     document.querySelectorAll("[data-secao]")
@@ -310,15 +338,23 @@ function abrirSecao(nomeSecao) {
             botao.classList.toggle("ativo", ativo);
 
             if (ativo) {
-                botao.setAttribute("aria-current", "page");
+
+                botao.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
             } else {
+
                 botao.removeAttribute("aria-current");
+
             }
 
         });
 
     elementos.tituloPagina.textContent =
-        titulosSecoes[nomeSecao] || "Painel administrativo";
+        titulosSecoes[nomeSecao] ||
+        "Painel administrativo";
 
     estado.secaoAtual = nomeSecao;
 
@@ -341,41 +377,53 @@ function abrirMenu() {
     estado.menuAberto = true;
 
     elementos.menuLateral.classList.add("aberto");
+
     elementos.sobreposicaoMenu.hidden = false;
 
     elementos.botaoMenu.setAttribute(
-        "aria-expanded", "true"
+        "aria-expanded",
+        "true"
     );
 
     elementos.botaoMenu.setAttribute(
-        "aria-label", "Fechar menu"
+        "aria-label",
+        "Fechar menu"
     );
 
 }
+
 
 function fecharMenu() {
 
     estado.menuAberto = false;
 
     elementos.menuLateral.classList.remove("aberto");
+
     elementos.sobreposicaoMenu.hidden = true;
 
     elementos.botaoMenu.setAttribute(
-        "aria-expanded", "false"
+        "aria-expanded",
+        "false"
     );
 
     elementos.botaoMenu.setAttribute(
-        "aria-label", "Abrir menu"
+        "aria-label",
+        "Abrir menu"
     );
 
 }
 
+
 function alternarMenu() {
 
     if (estado.menuAberto) {
+
         fecharMenu();
+
     } else {
+
         abrirMenu();
+
     }
 
 }
@@ -388,7 +436,9 @@ function alternarMenu() {
 async function sairDaConta() {
 
     if (estado.salvandoProduto) {
+
         return;
+
     }
 
     elementos.botaoSair.disabled = true;
@@ -398,7 +448,9 @@ async function sairDaConta() {
         const { error } = await supabase.auth.signOut();
 
         if (error) {
+
             throw error;
+
         }
 
         voltarParaLogin();
@@ -432,6 +484,7 @@ function formatarPreco(valor) {
 
 }
 
+
 function normalizarTexto(texto) {
 
     return String(texto ?? "")
@@ -442,6 +495,7 @@ function normalizarTexto(texto) {
 
 }
 
+
 function criarElemento(tag, texto = "", classe = "") {
 
     const elemento = document.createElement(tag);
@@ -449,12 +503,15 @@ function criarElemento(tag, texto = "", classe = "") {
     elemento.textContent = texto;
 
     if (classe) {
+
         elemento.className = classe;
+
     }
 
     return elemento;
 
 }
+
 
 function criarBotao(texto, classe, acao) {
 
@@ -465,6 +522,7 @@ function criarBotao(texto, classe, acao) {
     );
 
     botao.type = "button";
+
     botao.addEventListener("click", acao);
 
     return botao;
@@ -493,7 +551,9 @@ async function contarRegistros(
     const { count, error } = await consulta;
 
     if (error) {
+
         throw error;
+
     }
 
     return count ?? 0;
@@ -567,11 +627,15 @@ async function carregarProdutosRecentes() {
         const { data, error } = await supabase
             .from("produtos")
             .select("id, nome, preco, ativo")
-            .order("id", { ascending: false })
+            .order("id", {
+                ascending: false
+            })
             .limit(5);
 
         if (error) {
+
             throw error;
+
         }
 
         elementos.produtosRecentes.replaceChildren();
@@ -624,7 +688,9 @@ async function carregarCategorias() {
         .order("nome");
 
     if (error) {
+
         throw error;
+
     }
 
     estado.categorias = data ?? [];
@@ -632,6 +698,7 @@ async function carregarCategorias() {
     preencherSelectCategorias();
 
 }
+
 
 function preencherSelectCategorias() {
 
@@ -669,6 +736,7 @@ function preencherSelectCategorias() {
 async function carregarProdutos() {
 
     const produtos = [];
+
     const tamanhoPagina = 100;
 
     let inicio = 0;
@@ -697,20 +765,26 @@ async function carregarProdutos() {
                     texto_alternativo
                 )
             `)
-            .order("id", { ascending: false })
+            .order("id", {
+                ascending: false
+            })
             .range(
                 inicio,
                 inicio + tamanhoPagina - 1
             );
 
         if (error) {
+
             throw error;
+
         }
 
         produtos.push(...(data ?? []));
 
         if (!data || data.length < tamanhoPagina) {
+
             break;
+
         }
 
         inicio += tamanhoPagina;
@@ -720,6 +794,7 @@ async function carregarProdutos() {
     estado.produtos = produtos;
 
     renderizarProdutos();
+
     preencherSelectProdutos();
 
 }
@@ -739,7 +814,9 @@ function preencherSelectProdutos() {
     seletores.forEach(select => {
 
         if (!select) {
+
             return;
+
         }
 
         const valorAnterior = select.value;
@@ -759,13 +836,14 @@ function preencherSelectProdutos() {
         select.value = valorAnterior;
 
         if (select.selectedIndex === -1) {
+
             select.selectedIndex = 0;
+
         }
 
     });
 
 }
-
 
 // ==================================================
 // 20 - PESQUISA E FILTROS
@@ -980,6 +1058,7 @@ function limparFormularioProduto() {
 
 }
 
+
 function abrirNovoProduto() {
 
     if (estado.salvandoProduto) {
@@ -1015,13 +1094,21 @@ function obterDadosFormulario() {
         : Number(precoAntigoTexto);
 
     if (!nome) {
-        throw new Error("Informe o nome do produto.");
+
+        throw new Error(
+            "Informe o nome do produto."
+        );
+
     }
 
     if (!estado.categorias.some(item =>
         String(item.id) === categoria
     )) {
-        throw new Error("Selecione uma categoria válida.");
+
+        throw new Error(
+            "Selecione uma categoria válida."
+        );
+
     }
 
     if (
@@ -1029,7 +1116,11 @@ function obterDadosFormulario() {
         !Number.isFinite(preco) ||
         preco < 0
     ) {
-        throw new Error("Informe um preço válido.");
+
+        throw new Error(
+            "Informe um preço válido."
+        );
+
     }
 
     if (
@@ -1083,11 +1174,15 @@ async function salvarProduto(evento) {
         estado.salvandoProduto ||
         !estado.dadosCarregados
     ) {
+
         return;
+
     }
 
     if (!elementos.formProduto.reportValidity()) {
+
         return;
+
     }
 
     let gravado = false;
@@ -1158,7 +1253,9 @@ async function salvarProduto(evento) {
             .single();
 
         if (error) {
+
             throw error;
+
         }
 
         gravado = true;
@@ -1267,7 +1364,9 @@ async function salvarProduto(evento) {
 function editarProduto(id) {
 
     if (estado.salvandoProduto) {
+
         return;
+
     }
 
     const produto = estado.produtos.find(item =>
@@ -1331,7 +1430,9 @@ function editarProduto(id) {
 function solicitarConfirmacao(mensagem, operacao) {
 
     if (estado.salvandoProduto) {
+
         return;
+
     }
 
     estado.operacaoConfirmada = operacao;
@@ -1343,6 +1444,7 @@ function solicitarConfirmacao(mensagem, operacao) {
 
 }
 
+
 function cancelarConfirmacao() {
 
     estado.operacaoConfirmada = null;
@@ -1350,6 +1452,7 @@ function cancelarConfirmacao() {
     elementos.modalConfirmacao.close();
 
 }
+
 
 async function confirmarOperacao() {
 
@@ -1360,7 +1463,9 @@ async function confirmarOperacao() {
     elementos.modalConfirmacao.close();
 
     if (typeof operacao === "function") {
+
         await operacao();
+
     }
 
 }
@@ -1388,6 +1493,7 @@ function solicitarAlteracaoStatus(produto) {
 
 }
 
+
 async function alterarStatusProduto(id, ativo) {
 
     let gravado = false;
@@ -1405,7 +1511,9 @@ async function alterarStatusProduto(id, ativo) {
             .single();
 
         if (error) {
+
             throw error;
+
         }
 
         gravado = true;
@@ -1452,73 +1560,200 @@ function solicitarExclusaoProduto(produto) {
 
 }
 
+
 async function excluirProduto(id) {
+
+    if (!id || estado.excluindoProduto || estado.salvandoProduto) {
+        return;
+    }
+
+    estado.excluindoProduto = true;
 
     let excluido = false;
 
+    const pendenciasStorage = [];
+
     try {
 
-        const [
-            totalFotos,
-            totalVariacoes
-        ] = await Promise.all([
+        // Consulta as fotografias antes da exclusão.
 
-            contarRegistros(
-                "produto_imagens",
-                consulta => consulta.eq("produto_id", id)
-            ),
+        const {
+            data: fotografias,
+            count: totalFotos,
+            error: erroFotos
+        } = await supabase
+            .from("produto_imagens")
+            .select("id, caminho_storage", {
+                count: "exact"
+            })
+            .eq("produto_id", id);
 
-            contarRegistros(
-                "produto_variacoes",
-                consulta => consulta.eq("produto_id", id)
-            )
+        if (erroFotos) {
+            throw erroFotos;
+        }
 
-        ]);
+        // Impede a exclusão caso a consulta esteja incompleta.
 
-        // Proteção contra exclusão acidental.
-
-        if (totalFotos || totalVariacoes) {
-
-            mostrarMensagem(
-                "Este produto possui fotografias ou " +
-                "variações. Desative-o em vez de excluir.",
-                "erro"
+        if (
+            totalFotos == null ||
+            totalFotos !== (fotografias || []).length
+        ) {
+            throw new Error(
+                "Não foi possível consultar todas as fotografias."
             );
+        }
 
-            return;
+        // Identifica os caminhos válidos no Storage.
+
+        const caminhos = new Set();
+
+        for (const foto of fotografias || []) {
+
+            const caminho = foto.caminho_storage;
+
+            if (
+                typeof caminho === "string" &&
+                caminho.startsWith(`${id}/`) &&
+                caminho.length > String(id).length + 1 &&
+                !caminho.split("/").includes("..")
+            ) {
+
+                caminhos.add(caminho);
+
+            } else {
+
+                pendenciasStorage.push(
+                    `Caminho inválido da fotografia ${foto.id}`
+                );
+
+            }
 
         }
 
-        const { error } = await supabase
+        // Exclui o produto.
+        // O ON DELETE CASCADE remove automaticamente
+        // os registros de fotografias e variações.
+
+        const {
+            data: produtoExcluido,
+            error: erroProduto
+        } = await supabase
             .from("produtos")
             .delete()
             .eq("id", id)
             .select("id")
             .single();
 
-        if (error) {
-            throw error;
+        if (erroProduto) {
+            throw erroProduto;
+        }
+
+        if (!produtoExcluido) {
+            throw new Error(
+                "A exclusão do produto não foi confirmada."
+            );
         }
 
         excluido = true;
 
+        // Remove os arquivos físicos do Storage.
+        // Preserva arquivos utilizados por outros registros.
+
+        for (const caminho of caminhos) {
+
+            try {
+
+                const referencias = await contarRegistros(
+                    "produto_imagens",
+                    consulta => consulta.eq(
+                        "caminho_storage",
+                        caminho
+                    )
+                );
+
+                if (referencias > 0) {
+                    continue;
+                }
+
+                const {
+                    data: removidos,
+                    error: erroStorage
+                } = await supabase
+                    .storage
+                    .from("produtos")
+                    .remove([caminho]);
+
+                if (erroStorage) {
+                    throw erroStorage;
+                }
+
+                if (!removidos?.length) {
+                    throw new Error(
+                        "Remoção do arquivo não confirmada."
+                    );
+                }
+
+            } catch (erroStorage) {
+
+                pendenciasStorage.push(caminho);
+
+                console.error(
+                    "Erro ao remover fotografia:",
+                    caminho,
+                    erroStorage
+                );
+
+            }
+
+        }
+
+        // Atualiza a listagem e o dashboard.
+
         await carregarProdutos();
+
         await carregarDashboard();
 
-        mostrarMensagem(
-            "Produto excluído com sucesso!"
-        );
+        // Informa o resultado da operação.
+
+        if (pendenciasStorage.length) {
+
+            console.warn(
+                "Pendências de limpeza do Storage:",
+                pendenciasStorage
+            );
+
+            mostrarMensagem(
+                "Produto excluído, mas existem pendências " +
+                "na limpeza das fotografias do Storage.",
+                "erro"
+            );
+
+        } else {
+
+            mostrarMensagem(
+                "Produto excluído com sucesso!"
+            );
+
+        }
 
     } catch (erro) {
 
-        console.error(erro);
+        console.error(
+            "Erro na exclusão do produto:",
+            erro
+        );
 
         mostrarMensagem(
             excluido
-                ? "Produto excluído. Recarregue a página."
+                ? "Produto excluído. Recarregue a página " +
+                  "e verifique eventuais pendências no Storage."
                 : "Não foi possível excluir o produto.",
             "erro"
         );
+
+    } finally {
+
+        estado.excluindoProduto = false;
 
     }
 
@@ -1532,16 +1767,23 @@ async function excluirProduto(id) {
 function navegarPara(nomeSecao) {
 
     if (estado.salvandoProduto) {
+
         return;
+
     }
 
     if (nomeSecao === "novo-produto") {
+
         abrirNovoProduto();
+
     } else {
+
         abrirSecao(nomeSecao);
+
     }
 
 }
+
 
 function configurarEventos() {
 
@@ -1613,7 +1855,9 @@ function configurarEventos() {
     elementos.modalConfirmacao.addEventListener(
         "close",
         () => {
+
             estado.operacaoConfirmada = null;
+
         }
     );
 
@@ -1622,7 +1866,9 @@ function configurarEventos() {
         evento => {
 
             if (evento.key === "Escape") {
+
                 fecharMenu();
+
             }
 
         }
@@ -1652,7 +1898,9 @@ async function inicializarPainel() {
     const autorizado = await verificarAcesso();
 
     if (!autorizado) {
+
         return;
+
     }
 
     configurarEventos();
@@ -1697,7 +1945,6 @@ async function inicializarPainel() {
 
 }
 
-
 // ==================================================
 // 31 - GERENCIAMENTO DE FOTOGRAFIAS
 // ==================================================
@@ -1731,7 +1978,9 @@ function obterFotosExistentes() {
     const id = elementos.produtoId.value;
 
     if (!id) {
+
         return [];
+
     }
 
     const produto = estado.produtos.find(item =>
@@ -1815,7 +2064,8 @@ function atualizarContadorFotos() {
 
     const existentes = obterFotosExistentes().length;
 
-    const novas = elementos.produtoFotos.files?.length || 0;
+    const novas =
+        elementos.produtoFotos.files?.length || 0;
 
     const total = existentes + novas;
 
@@ -1834,7 +2084,10 @@ function atualizarContadorFotos() {
 
         contador.id = "contadorFotosProduto";
 
-        contador.setAttribute("aria-live", "polite");
+        contador.setAttribute(
+            "aria-live",
+            "polite"
+        );
 
         contador.style.marginTop = "10px";
         contador.style.marginBottom = "10px";
@@ -1899,7 +2152,18 @@ function renderizarFotosExistentes() {
     titulo.style.fontWeight = "600";
     titulo.style.marginBottom = "12px";
 
+    const orientacao = criarElemento(
+        "p",
+        "Defina a fotografia principal ou exclua as imagens que não deseja manter."
+    );
+
+    orientacao.style.fontSize = "13px";
+    orientacao.style.marginBottom = "15px";
+    orientacao.style.color = "#777070";
+
     const grade = document.createElement("div");
+
+    grade.className = "grade-fotos-existentes";
 
     grade.style.display = "flex";
     grade.style.flexWrap = "wrap";
@@ -1909,7 +2173,15 @@ function renderizarFotosExistentes() {
 
         const bloco = document.createElement("div");
 
-        bloco.style.width = "120px";
+        bloco.className = "foto-existente";
+
+        bloco.style.width = "140px";
+        bloco.style.padding = "8px";
+        bloco.style.borderRadius = "10px";
+
+        bloco.style.border = foto.principal
+            ? "2px solid #94505b"
+            : "1px solid #dedede";
 
         const imagem = document.createElement("img");
 
@@ -1920,8 +2192,9 @@ function renderizarFotosExistentes() {
             `Fotografia ${indice + 1}`;
 
         imagem.loading = "lazy";
+        imagem.decoding = "async";
 
-        imagem.style.width = "120px";
+        imagem.style.width = "100%";
         imagem.style.height = "150px";
         imagem.style.objectFit = "cover";
         imagem.style.borderRadius = "8px";
@@ -1934,18 +2207,71 @@ function renderizarFotosExistentes() {
         );
 
         legenda.style.fontSize = "12px";
+        legenda.style.fontWeight = "600";
         legenda.style.textAlign = "center";
+        legenda.style.marginTop = "8px";
 
         legenda.style.color =
-            foto.principal ? "#94505b" : "#777070";
+            foto.principal
+                ? "#94505b"
+                : "#777070";
 
-        bloco.append(imagem, legenda);
+        const acoes = document.createElement("div");
+
+        acoes.className = "acoes-fotografia";
+
+        acoes.style.display = "flex";
+        acoes.style.flexDirection = "column";
+        acoes.style.gap = "6px";
+        acoes.style.marginTop = "8px";
+
+        if (!foto.principal) {
+
+            const botaoPrincipal = criarBotao(
+                "Definir principal",
+                "botao-secundario",
+                () => solicitarFotoPrincipal(foto)
+            );
+
+            botaoPrincipal.style.fontSize = "11px";
+            botaoPrincipal.style.width = "100%";
+
+            botaoPrincipal.disabled =
+                estado.salvandoProduto;
+
+            acoes.append(botaoPrincipal);
+
+        }
+
+        const botaoExcluir = criarBotao(
+            "Excluir foto",
+            "botao-perigo",
+            () => solicitarExclusaoFoto(foto)
+        );
+
+        botaoExcluir.style.fontSize = "11px";
+        botaoExcluir.style.width = "100%";
+
+        botaoExcluir.disabled =
+            estado.salvandoProduto;
+
+        acoes.append(botaoExcluir);
+
+        bloco.append(
+            imagem,
+            legenda,
+            acoes
+        );
 
         grade.append(bloco);
 
     });
 
-    container.append(titulo, grade);
+    container.append(
+        titulo,
+        orientacao,
+        grade
+    );
 
     atualizarContadorFotos();
 
@@ -1953,7 +2279,593 @@ function renderizarFotosExistentes() {
 
 
 // --------------------------------------------------
-// 31.6 - PRÉ-VISUALIZAÇÃO DE NOVAS FOTOGRAFIAS
+// 31.6 - BLOQUEIO DAS OPERAÇÕES DE FOTOGRAFIAS
+// --------------------------------------------------
+
+function bloquearOperacoesFotografias(bloquear) {
+
+    estado.salvandoProduto = bloquear;
+
+    elementos.salvarProduto.disabled =
+        bloquear || !estado.dadosCarregados;
+
+    elementos.cancelarProduto.disabled =
+        bloquear;
+
+    elementos.fotosExistentes
+        .querySelectorAll("button")
+        .forEach(botao => {
+
+            botao.disabled = bloquear;
+
+        });
+
+    atualizarContadorFotos();
+
+}
+
+
+// --------------------------------------------------
+// 31.7 - CONSULTAR FOTOGRAFIAS NO SUPABASE
+// --------------------------------------------------
+
+async function consultarFotografiasProduto(produtoId) {
+
+    const { data, error } = await supabase
+        .from("produto_imagens")
+        .select(`
+            id,
+            url,
+            caminho_storage,
+            principal,
+            ordem,
+            texto_alternativo
+        `)
+        .eq("produto_id", produtoId)
+        .order("ordem", {
+            ascending: true
+        })
+        .order("id", {
+            ascending: true
+        });
+
+    if (error) {
+
+        throw error;
+
+    }
+
+    return data || [];
+
+}
+
+
+// --------------------------------------------------
+// 31.8 - SOLICITAR ALTERAÇÃO DA FOTO PRINCIPAL
+// --------------------------------------------------
+
+function solicitarFotoPrincipal(foto) {
+
+    const produtoId = elementos.produtoId.value;
+
+    if (
+        estado.salvandoProduto ||
+        !produtoId ||
+        foto?.id == null
+    ) {
+
+        return;
+
+    }
+
+    solicitarConfirmacao(
+        "Deseja definir esta fotografia como principal? " +
+        "Ela será exibida primeiro no catálogo da loja.",
+        () => definirFotoPrincipal(
+            produtoId,
+            foto.id
+        )
+    );
+
+}
+
+
+// --------------------------------------------------
+// 31.9 - ATUALIZAR FOTO PRINCIPAL NO BANCO
+// --------------------------------------------------
+
+async function atualizarFotoPrincipalBanco(
+    produtoId,
+    fotoId
+) {
+
+    const fotografias =
+        await consultarFotografiasProduto(produtoId);
+
+    const fotografiaSelecionada = fotografias.find(
+        item => String(item.id) === String(fotoId)
+    );
+
+    if (!fotografiaSelecionada) {
+
+        throw new Error(
+            "A fotografia selecionada não foi encontrada."
+        );
+
+    }
+
+    const principaisAnteriores = fotografias.filter(
+        item => item.principal
+    );
+
+    if (
+        fotografiaSelecionada.principal &&
+        principaisAnteriores.length === 1
+    ) {
+
+        return;
+
+    }
+
+    const idsAnteriores = principaisAnteriores
+        .filter(item =>
+            String(item.id) !== String(fotoId)
+        )
+        .map(item => item.id);
+
+    try {
+
+        if (idsAnteriores.length) {
+
+            const {
+                data: alteradas,
+                error: erroDesmarcar
+            } = await supabase
+                .from("produto_imagens")
+                .update({
+                    principal: false
+                })
+                .eq("produto_id", produtoId)
+                .in("id", idsAnteriores)
+                .select("id");
+
+            if (erroDesmarcar) {
+
+                throw erroDesmarcar;
+
+            }
+
+            if (
+                alteradas?.length !== idsAnteriores.length
+            ) {
+
+                throw new Error(
+                    "Não foi possível atualizar todas as fotografias."
+                );
+
+            }
+
+        }
+
+        const { error: erroPrincipal } = await supabase
+            .from("produto_imagens")
+            .update({
+                principal: true
+            })
+            .eq("produto_id", produtoId)
+            .eq("id", fotoId)
+            .select("id")
+            .single();
+
+        if (erroPrincipal) {
+
+            throw erroPrincipal;
+
+        }
+
+    } catch (erro) {
+
+        // Tenta recuperar a fotografia principal anterior
+        // caso a alteração não seja concluída.
+
+        try {
+
+            const atuais =
+                await consultarFotografiasProduto(produtoId);
+
+            const possuiPrincipal = atuais.some(
+                item => item.principal
+            );
+
+            if (!possuiPrincipal) {
+
+                const anterior = atuais.find(item =>
+                    idsAnteriores.some(id =>
+                        String(id) === String(item.id)
+                    )
+                ) || atuais[0];
+
+                if (anterior) {
+
+                    const {
+                        error: erroRestauracao
+                    } = await supabase
+                        .from("produto_imagens")
+                        .update({
+                            principal: true
+                        })
+                        .eq("produto_id", produtoId)
+                        .eq("id", anterior.id)
+                        .select("id")
+                        .single();
+
+                    if (erroRestauracao) {
+
+                        throw erroRestauracao;
+
+                    }
+
+                }
+
+            }
+
+        } catch (erroRestauracao) {
+
+            console.error(
+                "Falha ao restaurar fotografia principal:",
+                erroRestauracao
+            );
+
+            throw new Error(
+                "A alteração falhou e não foi possível confirmar " +
+                "a restauração da fotografia principal. " +
+                "Recarregue o painel e confira as imagens."
+            );
+
+        }
+
+        throw erro;
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// 31.10 - DEFINIR FOTOGRAFIA PRINCIPAL
+// --------------------------------------------------
+
+async function definirFotoPrincipal(
+    produtoId,
+    fotoId
+) {
+
+    if (
+        estado.salvandoProduto ||
+        !produtoId ||
+        fotoId == null ||
+        String(elementos.produtoId.value) !== String(produtoId)
+    ) {
+
+        return;
+
+    }
+
+    let gravado = false;
+
+    bloquearOperacoesFotografias(true);
+
+    try {
+
+        elementos.salvarProduto.textContent =
+            "Atualizando fotografia...";
+
+        await atualizarFotoPrincipalBanco(
+            produtoId,
+            fotoId
+        );
+
+        gravado = true;
+
+        await carregarProdutos();
+
+        mostrarMensagem(
+            "Fotografia principal atualizada com sucesso!"
+        );
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao definir fotografia principal:",
+            erro
+        );
+
+        try {
+
+            await carregarProdutos();
+
+        } catch (erroAtualizacao) {
+
+            console.error(
+                "Erro ao atualizar produtos:",
+                erroAtualizacao
+            );
+
+        }
+
+        mostrarMensagem(
+            gravado
+                ? "Fotografia atualizada. Recarregue a página."
+                : (
+                    erro.message ||
+                    "Não foi possível definir a fotografia principal."
+                ),
+            "erro"
+        );
+
+    } finally {
+
+        elementos.salvarProduto.textContent =
+            "Salvar produto";
+
+        bloquearOperacoesFotografias(false);
+
+        renderizarFotosExistentes();
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// 31.11 - SOLICITAR EXCLUSÃO DE FOTOGRAFIA
+// --------------------------------------------------
+
+function solicitarExclusaoFoto(foto) {
+
+    const produtoId = elementos.produtoId.value;
+
+    if (
+        estado.salvandoProduto ||
+        !produtoId ||
+        foto?.id == null
+    ) {
+
+        return;
+
+    }
+
+    const mensagem = foto.principal
+
+        ? "Esta é a fotografia principal do produto. " +
+          "Se houver outras imagens, uma delas será definida como principal. " +
+          "Deseja excluir definitivamente esta fotografia?"
+
+        : "Deseja excluir definitivamente esta fotografia? " +
+          "Essa operação não poderá ser desfeita.";
+
+    solicitarConfirmacao(
+        mensagem,
+        () => excluirFotoProduto(
+            produtoId,
+            foto.id
+        )
+    );
+
+}
+
+
+// --------------------------------------------------
+// 31.12 - EXCLUIR FOTOGRAFIA DO PRODUTO
+// --------------------------------------------------
+
+async function excluirFotoProduto(
+    produtoId,
+    fotoId
+) {
+
+    if (
+        estado.salvandoProduto ||
+        !produtoId ||
+        fotoId == null ||
+        String(elementos.produtoId.value) !== String(produtoId)
+    ) {
+
+        return;
+
+    }
+
+    let excluida = false;
+
+    let avisoStorage = "";
+
+    bloquearOperacoesFotografias(true);
+
+    try {
+
+        elementos.salvarProduto.textContent =
+            "Excluindo fotografia...";
+
+        const fotografias =
+            await consultarFotografiasProduto(produtoId);
+
+        const foto = fotografias.find(item =>
+            String(item.id) === String(fotoId)
+        );
+
+        if (!foto) {
+
+            throw new Error(
+                "A fotografia não foi encontrada."
+            );
+
+        }
+
+        const restantes = fotografias.filter(item =>
+            String(item.id) !== String(fotoId)
+        );
+
+        // Define outra fotografia principal antes
+        // de excluir a atual, quando possível.
+
+        if (
+            foto.principal &&
+            restantes.length
+        ) {
+
+            await atualizarFotoPrincipalBanco(
+                produtoId,
+                restantes[0].id
+            );
+
+        }
+
+        // Remove primeiro o registro do banco de dados.
+
+        const {
+            data: registroExcluido,
+            error: erroBanco
+        } = await supabase
+            .from("produto_imagens")
+            .delete()
+            .eq("produto_id", produtoId)
+            .eq("id", fotoId)
+            .select("id, caminho_storage")
+            .single();
+
+        if (erroBanco) {
+
+            throw erroBanco;
+
+        }
+
+        excluida = true;
+
+        // Remove o arquivo físico somente após confirmar
+        // a exclusão do registro no banco.
+
+        const caminho =
+            registroExcluido?.caminho_storage;
+
+        if (
+            caminho &&
+            caminho.startsWith(`${produtoId}/`)
+        ) {
+
+            try {
+
+                // Verifica se outra fotografia ainda
+                // utiliza o mesmo arquivo.
+
+                const referencias = await contarRegistros(
+                    "produto_imagens",
+                    consulta => consulta.eq(
+                        "caminho_storage",
+                        caminho
+                    )
+                );
+
+                if (referencias === 0) {
+
+                    const {
+                        data: removidos,
+                        error: erroStorage
+                    } = await supabase
+                        .storage
+                        .from("produtos")
+                        .remove([caminho]);
+
+                    if (erroStorage) {
+
+                        throw erroStorage;
+
+                    }
+
+                    if (!removidos?.length) {
+
+                        avisoStorage =
+                            " O registro foi excluído, mas a remoção " +
+                            "do arquivo no Storage não foi confirmada.";
+
+                    }
+
+                }
+
+            } catch (erroStorage) {
+
+                console.error(
+                    "Erro ao remover arquivo do Storage:",
+                    erroStorage
+                );
+
+                avisoStorage =
+                    " O registro foi excluído, mas não foi possível " +
+                    "confirmar a limpeza do Storage.";
+
+            }
+
+        } else {
+
+            avisoStorage =
+                " O registro foi excluído, mas o caminho do arquivo " +
+                "não pôde ser validado para remoção do Storage.";
+
+        }
+
+        await carregarProdutos();
+
+        mostrarMensagem(
+            "Fotografia excluída com sucesso!" +
+            avisoStorage,
+            avisoStorage ? "erro" : "sucesso"
+        );
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao excluir fotografia:",
+            erro
+        );
+
+        try {
+
+            await carregarProdutos();
+
+        } catch (erroAtualizacao) {
+
+            console.error(
+                "Erro ao atualizar fotografias:",
+                erroAtualizacao
+            );
+
+        }
+
+        mostrarMensagem(
+            excluida
+                ? "Fotografia excluída. Recarregue a página."
+                : (
+                    erro.message ||
+                    "Não foi possível excluir a fotografia."
+                ),
+            "erro"
+        );
+
+    } finally {
+
+        elementos.salvarProduto.textContent =
+            "Salvar produto";
+
+        bloquearOperacoesFotografias(false);
+
+        renderizarFotosExistentes();
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// 31.13 - PRÉ-VISUALIZAÇÃO DE NOVAS FOTOGRAFIAS
 // --------------------------------------------------
 
 function visualizarFotografias() {
@@ -2003,9 +2915,11 @@ function visualizarFotografias() {
 
         const url = URL.createObjectURL(arquivo);
 
-        imagem.onload = () => URL.revokeObjectURL(url);
+        imagem.onload = () =>
+            URL.revokeObjectURL(url);
 
-        imagem.onerror = () => URL.revokeObjectURL(url);
+        imagem.onerror = () =>
+            URL.revokeObjectURL(url);
 
         imagem.src = url;
         imagem.alt = arquivo.name;
@@ -2021,7 +2935,10 @@ function visualizarFotografias() {
         legenda.style.maxWidth = "120px";
         legenda.style.overflowWrap = "anywhere";
 
-        bloco.append(imagem, legenda);
+        bloco.append(
+            imagem,
+            legenda
+        );
 
         elementos.previewFotos.append(bloco);
 
@@ -2033,7 +2950,7 @@ function visualizarFotografias() {
 
 
 // --------------------------------------------------
-// 31.7 - ENVIO DE FOTOGRAFIAS AO SUPABASE
+// 31.14 - ENVIO DE FOTOGRAFIAS AO SUPABASE
 // --------------------------------------------------
 
 async function enviarFotosProduto(
@@ -2044,44 +2961,37 @@ async function enviarFotosProduto(
 
     validarFotografias(arquivos);
 
-    const {
-        data: existentes,
-        error: erroConsulta
-    } = await supabase
-
-        .from("produto_imagens")
-
-        .select("id, principal, ordem")
-
-        .eq("produto_id", produtoId)
-
-        .order("ordem", {
-            ascending: false
-        });
-
-    if (erroConsulta) {
-        throw erroConsulta;
-    }
+    const existentes =
+        await consultarFotografiasProduto(produtoId);
 
     // Segunda validação antes do upload.
 
     validarFotografias(
         arquivos,
-        existentes?.length ?? 0
+        existentes.length
     );
 
-    let ordem = existentes?.length
-        ? Number(existentes[0].ordem) + 1
+    let ordem = existentes.length
+
+        ? Math.max(
+            ...existentes.map(
+                item => Number(item.ordem || 0)
+            )
+        ) + 1
+
         : 0;
 
-    let possuiPrincipal =
-        existentes?.some(item => item.principal) || false;
+    let possuiPrincipal = existentes.some(
+        item => item.principal
+    );
 
     const extensoes = {
         "image/jpeg": "jpg",
         "image/png": "png",
         "image/webp": "webp"
     };
+
+    const novasFotografias = [];
 
     let enviadas = 0;
 
@@ -2091,6 +3001,14 @@ async function enviarFotosProduto(
             `Enviando foto ${enviadas + 1} de ${arquivos.length}...`;
 
         const extensao = extensoes[arquivo.type];
+
+        if (!extensao) {
+
+            throw new Error(
+                "Formato de fotografia não permitido."
+            );
+
+        }
 
         const caminho =
             `${produtoId}/${crypto.randomUUID()}.${extensao}`;
@@ -2111,7 +3029,9 @@ async function enviarFotosProduto(
             });
 
         if (erroUpload) {
+
             throw erroUpload;
+
         }
 
         // Obter endereço público.
@@ -2123,7 +3043,10 @@ async function enviarFotosProduto(
 
         // Registrar fotografia no banco de dados.
 
-        const { error: erroRegistro } = await supabase
+        const {
+            data: registro,
+            error: erroRegistro
+        } = await supabase
             .from("produto_imagens")
             .insert({
 
@@ -2139,21 +3062,46 @@ async function enviarFotosProduto(
 
                 ordem
 
-            });
+            })
+            .select("id")
+            .single();
 
-        // Remove arquivo se o registro falhar.
+        // Remove o arquivo se o registro falhar,
+        // após verificar se ele realmente não foi cadastrado.
 
         if (erroRegistro) {
 
-            const { error: erroLimpeza } = await supabase
-                .storage
-                .from("produtos")
-                .remove([caminho]);
+            try {
 
-            if (erroLimpeza) {
+                const referencias = await contarRegistros(
+                    "produto_imagens",
+                    consulta => consulta.eq(
+                        "caminho_storage",
+                        caminho
+                    )
+                );
+
+                if (referencias === 0) {
+
+                    const {
+                        error: erroLimpeza
+                    } = await supabase
+                        .storage
+                        .from("produtos")
+                        .remove([caminho]);
+
+                    if (erroLimpeza) {
+
+                        throw erroLimpeza;
+
+                    }
+
+                }
+
+            } catch (erroLimpeza) {
 
                 console.error(
-                    "Falha ao limpar arquivo:",
+                    "Falha ao confirmar a limpeza do arquivo:",
                     erroLimpeza
                 );
 
@@ -2163,6 +3111,8 @@ async function enviarFotosProduto(
 
         }
 
+        novasFotografias.push(registro);
+
         possuiPrincipal = true;
 
         ordem++;
@@ -2171,11 +3121,26 @@ async function enviarFotosProduto(
 
     }
 
+    // A primeira fotografia recém-enviada passa
+    // a ser a fotografia principal do produto.
+
+    if (novasFotografias.length) {
+
+        elementos.salvarProduto.textContent =
+            "Atualizando fotografia principal...";
+
+        await atualizarFotoPrincipalBanco(
+            produtoId,
+            novasFotografias[0].id
+        );
+
+    }
+
 }
 
 
 // --------------------------------------------------
-// 31.8 - CONFIGURAÇÃO DO CAMPO DE FOTOGRAFIAS
+// 31.15 - CONFIGURAÇÃO DO CAMPO DE FOTOGRAFIAS
 // --------------------------------------------------
 
 function configurarFotografias() {

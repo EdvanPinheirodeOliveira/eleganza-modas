@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* ==================================================
@@ -29,13 +28,9 @@ const CONFIGURACOES = Object.freeze({
 ================================================== */
 
 let produtos = [];
-
 let categoriaAtual = CONFIGURACOES.categoriaInicial;
-
 let carregando = true;
-
 let erroCatalogo = false;
-
 let lojaInicializada = false;
 
 
@@ -97,9 +92,7 @@ const formatadorMoeda = new Intl.NumberFormat(
 );
 
 function formatarPreco(valor) {
-
     return formatadorMoeda.format(Number(valor));
-
 }
 
 function normalizarTexto(texto) {
@@ -113,9 +106,7 @@ function normalizarTexto(texto) {
 }
 
 function formatarCodigo(id) {
-
     return String(id).padStart(3, "0");
-
 }
 
 function calcularDesconto(preco, precoAntigo) {
@@ -178,7 +169,11 @@ async function carregarProdutosSupabase() {
         const registros = [];
         const tamanhoPagina = 500;
 
-        for (let inicio = 0; ; inicio += tamanhoPagina) {
+        for (
+            let inicio = 0;
+            ;
+            inicio += tamanhoPagina
+        ) {
 
             const { data, error } = await supabase
 
@@ -248,7 +243,6 @@ async function carregarProdutosSupabase() {
     } catch (erro) {
 
         produtos = [];
-
         erroCatalogo = true;
 
         console.error(
@@ -413,65 +407,624 @@ function comprarProduto(id) {
 
 
 /* ==================================================
-   08 - CRIAÇÃO DAS FOTOGRAFIAS
+   08 - GALERIA DE FOTOGRAFIAS DOS PRODUTOS
 ================================================== */
+
+
+/* --------------------------------------------------
+   08.1 - OBTENÇÃO DAS FOTOGRAFIAS
+-------------------------------------------------- */
+
+function obterFotografiasProduto(produto) {
+
+    const fotografias = Array.isArray(
+        produto.fotografias
+    )
+        ? produto.fotografias.filter(
+            foto =>
+                foto &&
+                typeof foto.url === "string" &&
+                foto.url.trim() !== ""
+        )
+        : [];
+
+    if (
+        fotografias.length === 0 &&
+        produto.foto
+    ) {
+
+        fotografias.push({
+
+            url: produto.foto,
+
+            texto_alternativo:
+                produto.textoAlternativo ||
+                produto.nome,
+
+            principal: true,
+
+            ordem: 0
+
+        });
+
+    }
+
+    return fotografias;
+
+}
+
+
+/* --------------------------------------------------
+   08.2 - BOTÕES DE NAVEGAÇÃO
+-------------------------------------------------- */
+
+function criarBotaoGaleria(direcao) {
+
+    const anterior = direcao === "anterior";
+
+    const botao = criarElemento(
+
+        "button",
+
+        `galeria-seta galeria-${direcao}`
+
+    );
+
+    botao.type = "button";
+
+    botao.setAttribute(
+
+        "aria-label",
+
+        anterior
+            ? "Fotografia anterior"
+            : "Próxima fotografia"
+
+    );
+
+    botao.title = anterior
+        ? "Fotografia anterior"
+        : "Próxima fotografia";
+
+    botao.innerHTML = `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <path d="${
+                anterior
+                    ? "M15 18l-6-6 6-6"
+                    : "M9 18l6-6-6-6"
+            }"/>
+
+        </svg>
+    `;
+
+    return botao;
+
+}
+
+
+/* --------------------------------------------------
+   08.3 - CRIAÇÃO DA GALERIA
+-------------------------------------------------- */
 
 function criarImagemProduto(produto) {
 
     const container = criarElemento(
+
         "div",
+
         "imagem-produto"
+
     );
+
+    const fotografias =
+        obterFotografiasProduto(produto);
+
+    const quantidade = fotografias.length;
+
+    let indiceAtual = 0;
+
+    let imagemAtual = null;
+
+    let avisoAtual = null;
+
+    let contador = null;
+
+    let indicadores = [];
+
+    let toqueInicial = null;
+
+    let identificadorRenderizacao = 0;
+
+
+    /* IMAGEM INDISPONÍVEL */
 
     function mostrarImagemIndisponivel() {
 
-        const aviso = criarElemento(
-            "div",
-            "imagem-indisponivel",
-            "Imagem indisponível"
-        );
+        if (imagemAtual) {
 
-        const imagem = container.querySelector("img");
+            imagemAtual.remove();
 
-        if (imagem) {
-            imagem.remove();
+            imagemAtual = null;
+
         }
 
-        container.prepend(aviso);
+        if (avisoAtual) {
+            avisoAtual.remove();
+        }
+
+        avisoAtual = criarElemento(
+
+            "div",
+
+            "imagem-indisponivel",
+
+            "Imagem indisponível"
+
+        );
+
+        container.prepend(avisoAtual);
 
     }
 
-    if (produto.foto) {
 
-        const imagem = document.createElement("img");
+    /* PRODUTO SEM FOTOGRAFIAS */
 
-        imagem.src = produto.foto;
-
-        imagem.alt =
-            produto.textoAlternativo || produto.nome;
-
-        imagem.loading = "lazy";
-
-        imagem.decoding = "async";
-
-        imagem.addEventListener(
-            "error",
-            mostrarImagemIndisponivel,
-            { once: true }
-        );
-
-        container.appendChild(imagem);
-
-    } else {
+    if (quantidade === 0) {
 
         mostrarImagemIndisponivel();
 
+        return container;
+
     }
+
+
+    /* ATUALIZAÇÃO DOS INDICADORES */
+
+    function atualizarIndicadores() {
+
+        indicadores.forEach((botao, indice) => {
+
+            const ativo = indice === indiceAtual;
+
+            botao.classList.toggle(
+                "ativo",
+                ativo
+            );
+
+            botao.setAttribute(
+                "aria-pressed",
+                String(ativo)
+            );
+
+        });
+
+        if (contador) {
+
+            contador.textContent =
+                `${indiceAtual + 1}/${quantidade}`;
+
+            contador.setAttribute(
+
+                "aria-label",
+
+                `Fotografia ${indiceAtual + 1} de ${quantidade}`
+
+            );
+
+        }
+
+    }
+
+
+    /* EXIBIÇÃO DA FOTOGRAFIA */
+
+    function exibirFotografia(indice) {
+
+        indiceAtual = (
+
+            (indice % quantidade) + quantidade
+
+        ) % quantidade;
+
+        const foto = fotografias[indiceAtual];
+
+        const renderizacao =
+            ++identificadorRenderizacao;
+
+        if (imagemAtual) {
+
+            imagemAtual.remove();
+
+            imagemAtual = null;
+
+        }
+
+        if (avisoAtual) {
+
+            avisoAtual.remove();
+
+            avisoAtual = null;
+
+        }
+
+        const imagem = document.createElement("img");
+
+        imagem.className = "galeria-fotografia";
+
+        imagem.alt =
+            foto.texto_alternativo ||
+            `${produto.nome} - Fotografia ${indiceAtual + 1}`;
+
+        imagem.loading =
+            renderizacao === 1 ? "lazy" : "eager";
+
+        imagem.decoding = "async";
+
+        imagem.draggable = false;
+
+        imagem.addEventListener(
+
+            "error",
+
+            () => {
+
+                if (
+                    renderizacao !==
+                    identificadorRenderizacao
+                ) {
+                    return;
+                }
+
+                mostrarImagemIndisponivel();
+
+            },
+
+            { once: true }
+
+        );
+
+        imagemAtual = imagem;
+
+        container.prepend(imagem);
+
+        imagem.src = foto.url;
+
+        atualizarIndicadores();
+
+    }
+
+
+    /* NAVEGAÇÃO ENTRE FOTOGRAFIAS */
+
+    function navegarFotografias(direcao) {
+
+        exibirFotografia(
+            indiceAtual + direcao
+        );
+
+    }
+
+
+    /* CONTROLES PARA DUAS OU MAIS FOTOGRAFIAS */
+
+    if (quantidade > 1) {
+
+        container.classList.add(
+            "galeria-produto"
+        );
+
+        container.setAttribute(
+            "role",
+            "group"
+        );
+
+        container.setAttribute(
+
+            "aria-label",
+
+            `Galeria de fotografias de ${produto.nome}`
+
+        );
+
+
+        /* SETA ANTERIOR */
+
+        const anterior =
+            criarBotaoGaleria("anterior");
+
+        anterior.addEventListener(
+
+            "click",
+
+            evento => {
+
+                evento.stopPropagation();
+
+                navegarFotografias(-1);
+
+            }
+
+        );
+
+
+        /* SETA PRÓXIMA */
+
+        const proxima =
+            criarBotaoGaleria("proxima");
+
+        proxima.addEventListener(
+
+            "click",
+
+            evento => {
+
+                evento.stopPropagation();
+
+                navegarFotografias(1);
+
+            }
+
+        );
+
+
+        /* CONTADOR DE FOTOGRAFIAS */
+
+        contador = criarElemento(
+
+            "span",
+
+            "galeria-contador"
+
+        );
+
+        contador.setAttribute(
+            "aria-live",
+            "polite"
+        );
+
+        contador.setAttribute(
+            "aria-atomic",
+            "true"
+        );
+
+
+        /* INDICADORES INFERIORES */
+
+        const grupoIndicadores = criarElemento(
+
+            "div",
+
+            "galeria-indicadores"
+
+        );
+
+        grupoIndicadores.setAttribute(
+            "role",
+            "group"
+        );
+
+        grupoIndicadores.setAttribute(
+            "aria-label",
+            "Selecionar fotografia"
+        );
+
+        indicadores = fotografias.map(
+
+            (foto, indice) => {
+
+                const botao = criarElemento(
+
+                    "button",
+
+                    "galeria-indicador"
+
+                );
+
+                botao.type = "button";
+
+                botao.setAttribute(
+
+                    "aria-label",
+
+                    `Exibir fotografia ${indice + 1}`
+
+                );
+
+                botao.setAttribute(
+
+                    "aria-pressed",
+
+                    String(indice === 0)
+
+                );
+
+                botao.addEventListener(
+
+                    "click",
+
+                    evento => {
+
+                        evento.stopPropagation();
+
+                        exibirFotografia(indice);
+
+                    }
+
+                );
+
+                grupoIndicadores.appendChild(botao);
+
+                return botao;
+
+            }
+
+        );
+
+
+        /* ADICIONAR CONTROLES À GALERIA */
+
+        container.append(
+
+            anterior,
+
+            proxima,
+
+            contador,
+
+            grupoIndicadores
+
+        );
+
+
+        /* NAVEGAÇÃO PELO TECLADO */
+
+        container.addEventListener(
+
+            "keydown",
+
+            evento => {
+
+                if (evento.key === "ArrowLeft") {
+
+                    evento.preventDefault();
+
+                    navegarFotografias(-1);
+
+                }
+
+                if (evento.key === "ArrowRight") {
+
+                    evento.preventDefault();
+
+                    navegarFotografias(1);
+
+                }
+
+            }
+
+        );
+
+
+        /* DESLIZE NO CELULAR */
+
+        container.addEventListener(
+
+            "touchstart",
+
+            evento => {
+
+                if (
+                    evento.touches.length !== 1 ||
+                    evento.target.closest("button")
+                ) {
+
+                    toqueInicial = null;
+
+                    return;
+
+                }
+
+                const toque = evento.touches[0];
+
+                toqueInicial = {
+
+                    x: toque.clientX,
+
+                    y: toque.clientY
+
+                };
+
+            },
+
+            { passive: true }
+
+        );
+
+        container.addEventListener(
+
+            "touchend",
+
+            evento => {
+
+                if (
+                    !toqueInicial ||
+                    evento.changedTouches.length !== 1
+                ) {
+
+                    toqueInicial = null;
+
+                    return;
+
+                }
+
+                const toque = evento.changedTouches[0];
+
+                const distanciaX =
+                    toque.clientX - toqueInicial.x;
+
+                const distanciaY =
+                    toque.clientY - toqueInicial.y;
+
+                toqueInicial = null;
+
+                if (
+
+                    Math.abs(distanciaX) < 45 ||
+
+                    Math.abs(distanciaX) <=
+                    Math.abs(distanciaY) * 1.5
+
+                ) {
+                    return;
+                }
+
+                navegarFotografias(
+
+                    distanciaX < 0 ? 1 : -1
+
+                );
+
+            },
+
+            { passive: true }
+
+        );
+
+        container.addEventListener(
+
+            "touchcancel",
+
+            () => {
+
+                toqueInicial = null;
+
+            },
+
+            { passive: true }
+
+        );
+
+    }
+
+
+    /* EXIBIR A FOTOGRAFIA PRINCIPAL */
+
+    exibirFotografia(0);
 
     return container;
 
 }
-
 
 /* ==================================================
    09 - CRIAÇÃO DAS ETIQUETAS
@@ -484,9 +1037,13 @@ function criarEtiqueta(produto) {
     }
 
     const classesPermitidas = [
+
         "novidade",
+
         "destaque",
+
         "promocao"
+
     ];
 
     const classe = normalizarTexto(
@@ -498,9 +1055,13 @@ function criarEtiqueta(produto) {
     }
 
     return criarElemento(
+
         "span",
+
         `etiqueta-produto ${classe}`,
+
         produto.etiqueta
+
     );
 
 }
@@ -513,21 +1074,31 @@ function criarEtiqueta(produto) {
 function criarPrecos(produto) {
 
     const container = criarElemento(
+
         "div",
+
         "precos-produto"
+
     );
 
     if (
+
         produto.precoAntigo !== null &&
+
         produto.precoAntigo > produto.preco
+
     ) {
 
         container.appendChild(
 
             criarElemento(
+
                 "span",
+
                 "preco-antigo",
+
                 formatarPreco(produto.precoAntigo)
+
             )
 
         );
@@ -537,9 +1108,13 @@ function criarPrecos(produto) {
     container.appendChild(
 
         criarElemento(
+
             "strong",
+
             "preco-atual",
+
             formatarPreco(produto.preco)
+
         )
 
     );
@@ -556,15 +1131,21 @@ function criarPrecos(produto) {
 function criarBotaoComprar(produto) {
 
     const botao = criarElemento(
+
         "button",
+
         "botao-comprar"
+
     );
 
     botao.type = "button";
 
     botao.setAttribute(
+
         "aria-label",
+
         `Comprar ${produto.nome} pelo WhatsApp`
+
     );
 
     botao.innerHTML = `
@@ -607,15 +1188,24 @@ function criarBotaoComprar(produto) {
 function criarCardProduto(produto) {
 
     const card = criarElemento(
+
         "article",
+
         "card-produto"
+
     );
 
     card.dataset.id = produto.id;
 
     card.dataset.categoria = produto.categoria;
 
+
+    /* GALERIA DE FOTOGRAFIAS */
+
     const imagem = criarImagemProduto(produto);
+
+
+    /* ETIQUETA DO PRODUTO */
 
     const etiqueta = criarEtiqueta(produto);
 
@@ -625,9 +1215,15 @@ function criarCardProduto(produto) {
 
     }
 
+
+    /* DESCONTO */
+
     const desconto = calcularDesconto(
+
         produto.preco,
+
         produto.precoAntigo
+
     );
 
     if (desconto > 0) {
@@ -635,38 +1231,60 @@ function criarCardProduto(produto) {
         imagem.appendChild(
 
             criarElemento(
+
                 "span",
+
                 "desconto-produto",
+
                 `-${desconto}%`
+
             )
 
         );
 
     }
 
+
+    /* INFORMAÇÕES DO PRODUTO */
+
     const informacoes = criarElemento(
+
         "div",
+
         "info-produto"
+
     );
 
     informacoes.append(
 
         criarElemento(
+
             "span",
+
             "categoria-produto",
+
             produto.categoria
+
         ),
 
         criarElemento(
+
             "h3",
+
             "nome-produto",
+
             produto.nome
+
         ),
 
         criarElemento(
+
             "p",
+
             "descricao-produto",
+
             produto.descricao
+
         ),
 
         criarPrecos(produto),
@@ -675,7 +1293,13 @@ function criarCardProduto(produto) {
 
     );
 
-    card.append(imagem, informacoes);
+    card.append(
+
+        imagem,
+
+        informacoes
+
+    );
 
     return card;
 
@@ -689,7 +1313,9 @@ function criarCardProduto(produto) {
 function filtrarProdutos() {
 
     const pesquisa = normalizarTexto(
+
         elementos.pesquisaProduto?.value || ""
+
     );
 
     return produtos.filter(produto => {
@@ -699,13 +1325,17 @@ function filtrarProdutos() {
             categoriaAtual === "Todos" ||
 
             normalizarTexto(produto.categoria) ===
+
             normalizarTexto(categoriaAtual);
 
         const textoProduto = normalizarTexto(
 
             `${produto.nome} ` +
+
             `${produto.descricao} ` +
+
             `${produto.categoria} ` +
+
             `${produto.etiqueta}`
 
         );
@@ -731,16 +1361,23 @@ function selecionarCategoria(categoria) {
         const selecionado =
 
             normalizarTexto(botao.dataset.filtro) ===
+
             normalizarTexto(categoria);
 
         botao.classList.toggle(
+
             "ativo",
+
             selecionado
+
         );
 
         botao.setAttribute(
+
             "aria-pressed",
+
             String(selecionado)
+
         );
 
     });
@@ -766,7 +1403,9 @@ function ordenarProdutos(lista) {
         case "menor":
 
             resultado.sort(
+
                 (a, b) => a.preco - b.preco
+
             );
 
             break;
@@ -774,7 +1413,9 @@ function ordenarProdutos(lista) {
         case "maior":
 
             resultado.sort(
+
                 (a, b) => b.preco - a.preco
+
             );
 
             break;
@@ -782,10 +1423,15 @@ function ordenarProdutos(lista) {
         case "nome":
 
             resultado.sort(
+
                 (a, b) => a.nome.localeCompare(
+
                     b.nome,
+
                     "pt-BR"
+
                 )
+
             );
 
             break;
@@ -816,8 +1462,13 @@ function renderizarCatalogo() {
     grade.replaceChildren();
 
     if (elementos.semResultados) {
+
         elementos.semResultados.hidden = true;
+
     }
+
+
+    /* CARREGAMENTO */
 
     if (carregando) {
 
@@ -828,13 +1479,28 @@ function renderizarCatalogo() {
 
         }
 
-        grade.setAttribute("aria-busy", "true");
+        grade.setAttribute(
+
+            "aria-busy",
+
+            "true"
+
+        );
 
         return;
 
     }
 
-    grade.setAttribute("aria-busy", "false");
+    grade.setAttribute(
+
+        "aria-busy",
+
+        "false"
+
+    );
+
+
+    /* ERRO DE CARREGAMENTO */
 
     if (erroCatalogo) {
 
@@ -846,16 +1512,23 @@ function renderizarCatalogo() {
         }
 
         const tentarNovamente = criarElemento(
+
             "button",
+
             "botao-comprar",
+
             "Tentar novamente"
+
         );
 
         tentarNovamente.type = "button";
 
         tentarNovamente.addEventListener(
+
             "click",
+
             carregarProdutosSupabase
+
         );
 
         grade.appendChild(tentarNovamente);
@@ -864,8 +1537,13 @@ function renderizarCatalogo() {
 
     }
 
+
+    /* FILTRAR E ORDENAR */
+
     const lista = ordenarProdutos(
+
         filtrarProdutos()
+
     );
 
     const fragmento =
@@ -874,12 +1552,17 @@ function renderizarCatalogo() {
     lista.forEach(produto => {
 
         fragmento.appendChild(
+
             criarCardProduto(produto)
+
         );
 
     });
 
     grade.appendChild(fragmento);
+
+
+    /* CONTADOR DE PRODUTOS */
 
     if (elementos.totalProdutos) {
 
@@ -892,6 +1575,9 @@ function renderizarCatalogo() {
                 : `${lista.length} produtos encontrados`;
 
     }
+
+
+    /* NENHUM RESULTADO */
 
     if (elementos.semResultados) {
 
@@ -930,7 +1616,9 @@ function configurarEventosCatalogo() {
         botao.addEventListener("click", () => {
 
             selecionarCategoria(
+
                 botao.dataset.filtro
+
             );
 
         });
@@ -947,7 +1635,9 @@ function configurarEventosCatalogo() {
 function configurarNavegacao() {
 
     document.querySelectorAll(
+
         "a[data-categoria], button[data-categoria]"
+
     ).forEach(link => {
 
         link.addEventListener("click", evento => {
@@ -961,11 +1651,15 @@ function configurarNavegacao() {
             }
 
             selecionarCategoria(
+
                 link.dataset.categoria
+
             );
 
             document.getElementById(
+
                 "colecao"
+
             )?.scrollIntoView({
 
                 behavior: comportamentoRolagem(),
@@ -979,7 +1673,9 @@ function configurarNavegacao() {
     });
 
     document.querySelectorAll(
+
         "[data-contato]"
+
     ).forEach(botao => {
 
         botao.addEventListener("click", evento => {
@@ -993,7 +1689,6 @@ function configurarNavegacao() {
     });
 
 }
-
 
 /* ==================================================
    18 - MENU HAMBÚRGUER RESPONSIVO
@@ -1012,8 +1707,13 @@ function configurarMenuHamburguer() {
     }
 
     const telaMobile = window.matchMedia(
+
         `(max-width: ${CONFIGURACOES.larguraMenuMobile}px)`
+
     );
+
+
+    /* FECHAR MENU */
 
     function fecharMenu() {
 
@@ -1022,16 +1722,25 @@ function configurarMenuHamburguer() {
         menu.classList.remove("aberto");
 
         botao.setAttribute(
+
             "aria-expanded",
+
             "false"
+
         );
 
         botao.setAttribute(
+
             "aria-label",
+
             "Abrir menu de navegação"
+
         );
 
     }
+
+
+    /* ABRIR MENU */
 
     function abrirMenu() {
 
@@ -1044,22 +1753,32 @@ function configurarMenuHamburguer() {
         menu.classList.add("aberto");
 
         botao.setAttribute(
+
             "aria-expanded",
+
             "true"
+
         );
 
         botao.setAttribute(
+
             "aria-label",
+
             "Fechar menu de navegação"
+
         );
 
     }
+
+
+    /* ALTERNAR MENU */
 
     botao.addEventListener("click", () => {
 
         const aberto =
 
             botao.getAttribute("aria-expanded") ===
+
             "true";
 
         if (aberto) {
@@ -1074,16 +1793,27 @@ function configurarMenuHamburguer() {
 
     });
 
+
+    /* FECHAR AO SELECIONAR UM LINK */
+
     menu.querySelectorAll(
+
         "a, button"
+
     ).forEach(link => {
 
         link.addEventListener(
+
             "click",
+
             fecharMenu
+
         );
 
     });
+
+
+    /* FECHAR AO CLICAR FORA */
 
     document.addEventListener("click", evento => {
 
@@ -1095,25 +1825,41 @@ function configurarMenuHamburguer() {
 
     });
 
+
+    /* FECHAR COM A TECLA ESCAPE */
+
     document.addEventListener("keydown", evento => {
 
         if (evento.key === "Escape") {
 
             const estavaAberto =
+
                 botao.getAttribute("aria-expanded") ===
+
                 "true";
 
             fecharMenu();
 
             if (estavaAberto) {
+
                 botao.focus();
+
             }
 
         }
 
     });
 
-    telaMobile.addEventListener("change", fecharMenu);
+
+    /* ALTERAÇÃO DO TAMANHO DA TELA */
+
+    telaMobile.addEventListener(
+
+        "change",
+
+        fecharMenu
+
+    );
 
     fecharMenu();
 
@@ -1134,21 +1880,31 @@ function configurarVoltarTopo() {
         return;
     }
 
+
+    /* ATUALIZAR VISIBILIDADE */
+
     function atualizarBotao() {
 
         const visivel =
 
             window.scrollY >
+
             CONFIGURACOES.distanciaVoltarTopo;
 
         botao.classList.toggle(
+
             "visivel",
+
             visivel
+
         );
 
         botao.tabIndex = visivel ? 0 : -1;
 
     }
+
+
+    /* EVENTO DE ROLAGEM */
 
     window.addEventListener(
 
@@ -1159,6 +1915,9 @@ function configurarVoltarTopo() {
         { passive: true }
 
     );
+
+
+    /* VOLTAR AO TOPO */
 
     botao.addEventListener("click", evento => {
 
@@ -1188,6 +1947,7 @@ function atualizarAno() {
     if (elementos.anoAtual) {
 
         elementos.anoAtual.textContent =
+
             new Date().getFullYear();
 
     }
@@ -1207,7 +1967,13 @@ async function inicializarLoja() {
 
     lojaInicializada = true;
 
+
+    /* CAPTURAR ELEMENTOS */
+
     capturarElementos();
+
+
+    /* CONFIGURAR EVENTOS */
 
     configurarEventosCatalogo();
 
@@ -1217,19 +1983,40 @@ async function inicializarLoja() {
 
     configurarVoltarTopo();
 
+
+    /* ATUALIZAR ANO */
+
     atualizarAno();
 
+
+    /* CATEGORIA INICIAL */
+
     selecionarCategoria(
+
         CONFIGURACOES.categoriaInicial
+
     );
+
+
+    /* CARREGAR PRODUTOS DO SUPABASE */
 
     await carregarProdutosSupabase();
 
+
+    /* CONFIRMAÇÃO */
+
     console.info(
+
         "[Eleganza] Loja inicializada."
+
     );
 
 }
+
+
+/* ==================================================
+   22 - EXECUÇÃO DO SCRIPT
+================================================== */
 
 if (document.readyState === "loading") {
 
@@ -1254,4 +2041,5 @@ if (document.readyState === "loading") {
    FIM DO ARQUIVO
    ELEGANZA - FASHION STORE
    CATÁLOGO INTEGRADO AO SUPABASE
+   GALERIA INTERATIVA DE FOTOGRAFIAS
 ================================================== */

@@ -3500,6 +3500,553 @@ img {
     }
 }
 
+
+/* ==================================================
+   ETAPA 12 - GALERIA INTERATIVA DE FOTOGRAFIAS
+   ELEGANZA - FASHION STORE
+================================================== */
+
+
+/* ==================================================
+   208 - CONTAINER DA GALERIA
+================================================== */
+
+.imagem-produto.galeria-produto {
+
+    position: relative;
+
+    isolation: isolate;
+
+    overflow: hidden;
+
+    touch-action: pan-y pinch-zoom;
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+
+/* ==================================================
+   209 - FOTOGRAFIA DA GALERIA
+================================================== */
+
+.galeria-produto > .galeria-fotografia {
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+    -webkit-user-drag: none;
+
+}
+
+
+/* ==================================================
+   210 - SETAS DE NAVEGACAO
+================================================== */
+
+.galeria-produto .galeria-seta {
+
+    appearance: none;
+
+    position: absolute;
+
+    top: 50%;
+
+    z-index: 5;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 42px;
+
+    height: 42px;
+
+    min-width: 42px;
+
+    min-height: 42px;
+
+    margin: 0;
+
+    padding: 0;
+
+    background-color: rgba(255, 255, 255, 0.94);
+
+    color: var(--primaria-escura, #94505b);
+
+    border: 1px solid rgba(255, 255, 255, 0.8);
+
+    border-radius: 50%;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+
+    transform: translateY(-50%);
+
+    cursor: pointer;
+
+    user-select: none;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+
+}
+
+
+/* ==================================================
+   211 - SETA ANTERIOR
+================================================== */
+
+.galeria-produto .galeria-anterior {
+
+    left: 12px;
+
+}
+
+
+/* ==================================================
+   212 - SETA PROXIMA
+================================================== */
+
+.galeria-produto .galeria-proxima {
+
+    right: 12px;
+
+}
+
+
+/* ==================================================
+   213 - ICONES DAS SETAS
+================================================== */
+
+.galeria-produto .galeria-seta svg {
+
+    display: block;
+
+    width: 22px;
+
+    height: 22px;
+
+    flex-shrink: 0;
+
+    pointer-events: none;
+
+}
+
+
+/* ==================================================
+   214 - EFEITO AO PASSAR O MOUSE
+================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .galeria-produto .galeria-seta:hover {
+
+        background-color:
+            var(--primaria-escura, #94505b);
+
+        color: #ffffff;
+
+        box-shadow:
+            0 4px 15px rgba(0, 0, 0, 0.25);
+
+    }
+
+}
+
+
+/* ==================================================
+   215 - EFEITO AO CLICAR NAS SETAS
+================================================== */
+
+.galeria-produto .galeria-seta:active {
+
+    transform: translateY(-50%) scale(0.92);
+
+}
+
+
+/* ==================================================
+   216 - CONTADOR DE FOTOGRAFIAS
+================================================== */
+
+.galeria-produto .galeria-contador {
+
+    position: absolute;
+
+    right: 12px;
+
+    bottom: 42px;
+
+    z-index: 4;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 42px;
+
+    min-height: 25px;
+
+    padding: 5px 10px;
+
+    background-color: rgba(25, 20, 20, 0.75);
+
+    color: #ffffff;
+
+    border-radius: 20px;
+
+    font-family: var(--fonte-principal, sans-serif);
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    line-height: 1;
+
+    letter-spacing: 0.5px;
+
+    font-variant-numeric: tabular-nums;
+
+    pointer-events: none;
+
+    user-select: none;
+
+}
+
+
+/* ==================================================
+   217 - CONTAINER DOS INDICADORES
+================================================== */
+
+.galeria-produto .galeria-indicadores {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 10px;
+
+    z-index: 5;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 2px;
+
+    width: max-content;
+
+    max-width: calc(100% - 24px);
+
+    padding: 3px 8px;
+
+    overflow-x: auto;
+
+    justify-content: safe center;
+
+    scrollbar-width: none;
+
+    background-color: rgba(25, 20, 20, 0.45);
+
+    border-radius: 30px;
+
+    transform: translateX(-50%);
+
+}
+
+
+.galeria-produto .galeria-indicadores::-webkit-scrollbar {
+
+    display: none;
+
+}
+
+
+/* ==================================================
+   218 - INDICADORES INDIVIDUAIS
+================================================== */
+
+.galeria-produto .galeria-indicador {
+
+    appearance: none;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 24px;
+
+    width: 24px;
+
+    height: 24px;
+
+    min-width: 24px;
+
+    min-height: 24px;
+
+    margin: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+
+    border-radius: 50%;
+
+    cursor: pointer;
+
+}
+
+
+.galeria-produto .galeria-indicador::before {
+
+    content: "";
+
+    display: block;
+
+    width: 8px;
+
+    height: 8px;
+
+    background-color: rgba(255, 255, 255, 0.65);
+
+    border-radius: 50%;
+
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease;
+
+}
+
+
+/* ==================================================
+   219 - INDICADOR DA FOTOGRAFIA ATUAL
+================================================== */
+
+.galeria-produto .galeria-indicador.ativo::before {
+
+    background-color: #ffffff;
+
+    transform: scale(1.4);
+
+    box-shadow:
+        0 0 0 2px var(--primaria-escura, #94505b);
+
+}
+
+
+/* ==================================================
+   220 - ETIQUETAS E DESCONTOS
+================================================== */
+
+.galeria-produto .etiqueta-produto,
+
+.galeria-produto .desconto-produto {
+
+    z-index: 3;
+
+    pointer-events: none;
+
+}
+
+
+/* ==================================================
+   221 - IMAGEM INDISPONIVEL
+================================================== */
+
+.galeria-produto > .imagem-indisponivel {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 100%;
+
+    height: 100%;
+
+    padding: 30px;
+
+    background-color: var(--secundaria, #f5eeee);
+
+    color: var(--primaria-escura, #94505b);
+
+    text-align: center;
+
+}
+
+
+/* ==================================================
+   222 - ACESSIBILIDADE PELO TECLADO
+================================================== */
+
+.galeria-produto .galeria-seta:focus-visible,
+
+.galeria-produto .galeria-indicador:focus-visible {
+
+    outline: 3px solid #ffffff;
+
+    outline-offset: -3px;
+
+    box-shadow:
+        0 0 0 2px var(--primaria-escura, #94505b);
+
+}
+
+
+/* ==================================================
+   223 - RESPONSIVIDADE PARA CELULARES
+================================================== */
+
+@media (max-width: 650px) {
+
+    .galeria-produto .galeria-seta {
+
+        width: 44px;
+
+        height: 44px;
+
+        min-width: 44px;
+
+        min-height: 44px;
+
+    }
+
+
+    .galeria-produto .galeria-anterior {
+
+        left: 10px;
+
+    }
+
+
+    .galeria-produto .galeria-proxima {
+
+        right: 10px;
+
+    }
+
+
+    .galeria-produto .galeria-contador {
+
+        right: 10px;
+
+        bottom: 48px;
+
+        font-size: 12px;
+
+    }
+
+
+    .galeria-produto .galeria-indicadores {
+
+        bottom: 12px;
+
+    }
+
+
+    .galeria-produto .galeria-indicador {
+
+        width: 28px;
+
+        height: 28px;
+
+        min-width: 28px;
+
+        min-height: 28px;
+
+        flex-basis: 28px;
+
+    }
+
+}
+
+
+/* ==================================================
+   224 - CELULARES COM TELAS PEQUENAS
+================================================== */
+
+@media (max-width: 360px) {
+
+    .galeria-produto .galeria-anterior {
+
+        left: 8px;
+
+    }
+
+
+    .galeria-produto .galeria-proxima {
+
+        right: 8px;
+
+    }
+
+
+    .galeria-produto .galeria-contador {
+
+        right: 8px;
+
+    }
+
+}
+
+
+/* ==================================================
+   225 - ACESSIBILIDADE DAS ANIMACOES
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .galeria-produto .galeria-seta,
+
+    .galeria-produto .galeria-fotografia,
+
+    .galeria-produto .galeria-indicador::before {
+
+        animation: none;
+
+        transition: none;
+
+    }
+
+
+    .galeria-produto .galeria-seta:active {
+
+        transform: translateY(-50%);
+
+    }
+
+}
+
+
+/* ==================================================
+   FIM DA ETAPA 12
+   GALERIA INTERATIVA DE FOTOGRAFIAS
+   ELEGANZA - FASHION STORE
+================================================== */
 /* ==========================================
    FIM - BOTOES DOS CARDS DE BENEFICIOS
 ========================================== */
